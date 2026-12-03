@@ -282,3 +282,22 @@ func TestSQLitePathWithHash(t *testing.T) {
 		t.Fatalf("%v %v", rows, err)
 	}
 }
+
+func TestCodexForkSkipsReplayedParent(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("CODEX_HOME", "")
+	tc := func(ts string, total, last int) string {
+		return `{"timestamp":"` + ts + `","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":` + itoa(total) + `,"output_tokens":1,"total_tokens":` + itoa(total+1) + `},"last_token_usage":{"input_tokens":` + itoa(last) + `,"output_tokens":1,"total_tokens":` + itoa(last+1) + `}}}}` + "\n"
+	}
+	parent := `{"timestamp":"2026-11-02T00:00:00Z","type":"session_meta","payload":{"id":"p","timestamp":"2026-11-02T00:00:00Z"}}` + "\n" + tc("2026-11-02T00:01:00Z", 100, 100)
+	fork := `{"timestamp":"2026-11-03T00:00:00Z","type":"session_meta","payload":{"id":"f","forked_from_id":"p","timestamp":"2026-11-03T00:00:00Z"}}` + "\n" +
+		tc("2026-11-02T00:01:00Z", 100, 100) + // replayed
+		tc("2026-11-03T00:01:00Z", 150, 50)
+	write(t, filepath.Join(home, ".codex/sessions/2026/11/02/rollout-p.jsonl"), parent)
+	write(t, filepath.Join(home, ".codex/sessions/2026/11/03/rollout-f.jsonl"), fork)
+	us, _ := codex{}.Collect(opts(home))
+	in, _, _, _ := sum(us)
+	if len(us) != 2 || in != 150 {
+		t.Fatalf("records=%d input=%d, want 2 / 150", len(us), in)
+	}
+}

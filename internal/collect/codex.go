@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"strconv"
 	"strings"
+	"time"
 )
 
 // codex reads OpenAI Codex CLI rollouts: $CODEX_HOME/sessions/YYYY/MM/DD/rollout-*.jsonl
@@ -52,10 +53,15 @@ type codexLine struct {
 }
 
 type codexPayload struct {
-	Type  string `json:"type"`
-	ID    string `json:"id"`
-	Model string `json:"model"`
-	Info  *struct {
+	Type string `json:"type"`
+	ID   string `json:"id"`
+	// Set on rollouts created by forking another session. The fork's file
+	// replays the parent's history first; only events after the fork's own
+	// start belong to it.
+	ForkedFrom string `json:"forked_from_id"`
+	Started    string `json:"timestamp"`
+	Model      string `json:"model"`
+	Info       *struct {
 		Total *codexTok `json:"total_token_usage"`
 		Last  *codexTok `json:"last_token_usage"`
 	} `json:"info"`
@@ -85,6 +91,7 @@ func (c codex) Collect(o Options) ([]Usage, error) {
 			}
 			session := strings.TrimSuffix(filepath.Base(f), ".jsonl")
 			model := ""
+			var forkStart time.Time
 			var prev codexTok
 			_ = eachLine(f, func(line []byte) {
 				isTok := bytes.Contains(line, bTokenCount)
@@ -103,6 +110,12 @@ func (c codex) Collect(o Options) ([]Usage, error) {
 				case l.Type == "session_meta":
 					if p.ID != "" {
 						session = p.ID
+					}
+					if p.ForkedFrom != "" && forkStart.IsZero() {
+						forkStart = parseTime(p.Started)
+						if forkStart.IsZero() {
+							forkStart = parseTime(l.Timestamp)
+						}
 					}
 					if p.Model != "" {
 						model = p.Model
@@ -138,6 +151,9 @@ func (c codex) Collect(o Options) ([]Usage, error) {
 					prev = *p.Info.Total
 				}
 				t := parseTime(l.Timestamp)
+				if !forkStart.IsZero() && t.Before(forkStart) {
+					return // parent history replayed into the fork
+				}
 				if !o.in(t) {
 					return
 				}
