@@ -12,7 +12,7 @@ import (
 	"net/http"
 	"os"
 
-	"github.com/kanywst/motore/internal/pricing"
+	"github.com/kanywst/agentroi/internal/pricing"
 )
 
 func main() {

@@ -116,7 +116,7 @@ func (c *Catalog) Parse(spec string) (Choice, error) {
 	}
 	s := c.Sub(strings.TrimSpace(k))
 	if s == nil {
-		return Choice{}, fmt.Errorf("plan %q: unknown subscription %q (see `motore plans`)", spec, k)
+		return Choice{}, fmt.Errorf("plan %q: unknown subscription %q (see `agentroi plans`)", spec, k)
 	}
 	v = strings.TrimSpace(v)
 	if usd, err := strconv.ParseFloat(strings.TrimPrefix(v, "$"), 64); err == nil {
@@ -136,13 +136,13 @@ func (c *Catalog) Parse(spec string) (Choice, error) {
 	return Choice{Sub: s, Plan: *p}, nil
 }
 
-// ConfigPath is ~/.config/motore/config.json (or $XDG_CONFIG_HOME).
+// ConfigPath is ~/.config/agentroi/config.json (or $XDG_CONFIG_HOME).
 func ConfigPath() string {
 	if x := os.Getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, "motore", "config.json")
+		return filepath.Join(x, "agentroi", "config.json")
 	}
 	h, _ := os.UserHomeDir()
-	return filepath.Join(h, ".config", "motore", "config.json")
+	return filepath.Join(h, ".config", "agentroi", "config.json")
 }
 
 type Config struct {

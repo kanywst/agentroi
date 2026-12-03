@@ -7,9 +7,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/kanywst/motore/internal/collect"
-	"github.com/kanywst/motore/internal/plans"
-	"github.com/kanywst/motore/internal/pricing"
+	"github.com/kanywst/agentroi/internal/collect"
+	"github.com/kanywst/agentroi/internal/plans"
+	"github.com/kanywst/agentroi/internal/pricing"
 )
 
 // DaysPerMonth converts a window's value to a monthly pace.

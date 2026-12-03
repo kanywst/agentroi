@@ -1,9 +1,9 @@
-# motore
+# agentroi
 
-Are your AI coding-agent subscriptions paying off? `motore` (元取れ, "did I get my money's worth") reads the logs your agents already keep on disk, prices every token at the pay-as-you-go API list rate, and divides by what you pay each month.
+Are your AI coding-agent subscriptions paying off? `agentroi` reads the logs your agents already keep on disk, prices every token at the pay-as-you-go API list rate, and divides by what you pay each month.
 
 ```text
-motore  — are your AI agent subscriptions paying off?
+agentroi  — are your AI agent subscriptions paying off?
 window 2026-11-04 → 2026-12-04 (30 days)
 
   █████ █   █   ██  █   █
@@ -29,14 +29,14 @@ AGENTS
   GitHub Copilot CLI            400     4.0M   400.0K    26.0M        0      1         $26
 ```
 
-(Synthetic data. Run `motore --lang ja` for Japanese.)
+(Synthetic data. Run `agentroi --lang ja` for Japanese.)
 
-Everything runs locally. Nothing is uploaded; the only network call is the optional `motore prices update`.
+Everything runs locally. Nothing is uploaded; the only network call is the optional `agentroi prices update`.
 
 ## Install
 
 ```sh
-go install github.com/kanywst/motore@latest
+go install github.com/kanywst/agentroi@latest
 ```
 
 SQLite-backed agents (opencode, Goose) need the `sqlite3` CLI, which macOS ships and most Linux distributions package.
@@ -44,19 +44,19 @@ SQLite-backed agents (opencode, Goose) need the `sqlite3` CLI, which macOS ships
 ## Usage
 
 ```sh
-motore                                   # last 30 days
-motore set claude=max-5x chatgpt=plus    # remember your plans (~/.config/motore/config.json)
-motore --plan claude=ultra               # what-if for this run only
-motore --month last                      # previous calendar month
-motore --since 2026-11-01 --until 2026-12-01
-motore --detail                          # every model, and the return on every other plan
-motore --json                            # for scripts and dashboards
-motore agents                            # which agents were found, and where
-motore plans                             # the plan catalog with prices and sources
-motore prices update                     # refresh API prices from LiteLLM
+agentroi                                   # last 30 days
+agentroi set claude=max-5x chatgpt=plus    # remember your plans (~/.config/agentroi/config.json)
+agentroi --plan claude=ultra               # what-if for this run only
+agentroi --month last                      # previous calendar month
+agentroi --since 2026-11-01 --until 2026-12-01
+agentroi --detail                          # every model, and the return on every other plan
+agentroi --json                            # for scripts and dashboards
+agentroi agents                            # which agents were found, and where
+agentroi plans                             # the plan catalog with prices and sources
+agentroi prices update                     # refresh API prices from LiteLLM
 ```
 
-A plan is `SUBSCRIPTION=PLAN` (`claude=pro`, `copilot=pro+`) or `SUBSCRIPTION=USD` for anything not in the catalog (`qwen=12`, `claude=150` for a discounted seat). Without a plan, `motore` shows the API value and the return you would get on each plan. Codex logs the ChatGPT plan, so it is detected automatically; ChatGPT Pro is logged as plain `pro`, which is assumed to be the $100 tier (set it if you are on $200 or $500).
+A plan is `SUBSCRIPTION=PLAN` (`claude=pro`, `copilot=pro+`) or `SUBSCRIPTION=USD` for anything not in the catalog (`qwen=12`, `claude=150` for a discounted seat). Without a plan, `agentroi` shows the API value and the return you would get on each plan. Codex logs the ChatGPT plan, so it is detected automatically; ChatGPT Pro is logged as plain `pro`, which is assumed to be the $100 tier (set it if you are on $200 or $500).
 
 ## How the number is computed
 
@@ -89,11 +89,11 @@ Billing models matter:
 | Goose | `sessions.db` | Session totals, no cache split |
 | Aider | `--analytics-log` file (`$AIDER_ANALYTICS_LOG` or `~/.aider/analytics.jsonl`) | The chat history file is rounded, so it is not used |
 
-Not counted, because the usage is not on disk in a usable form: Cursor IDE, Windsurf / Devin Desktop, Devin (cloud), Amp, Kiro, Antigravity, Warp, Augment, Zed and Jules. `motore plans` lists why for each.
+Not counted, because the usage is not on disk in a usable form: Cursor IDE, Windsurf / Devin Desktop, Devin (cloud), Amp, Kiro, Antigravity, Warp, Augment, Zed and Jules. `agentroi plans` lists why for each.
 
 ## Prices and plans go stale
 
-Both catalogs are dated. `motore prices update` caches a fresh LiteLLM snapshot in your user cache directory; `--prices FILE` layers your own per-token prices on top. Plan prices live in [`internal/plans/plans.json`](internal/plans/plans.json) with a source URL for each subscription; corrections are welcome.
+Both catalogs are dated. `agentroi prices update` caches a fresh LiteLLM snapshot in your user cache directory; `--prices FILE` layers your own per-token prices on top. Plan prices live in [`internal/plans/plans.json`](internal/plans/plans.json) with a source URL for each subscription; corrections are welcome.
 
 To refresh the embedded price snapshot before a release:
 
@@ -103,7 +103,7 @@ go run ./tools/genprices
 
 ## Related tools
 
-[ccusage](https://github.com/ryoppippi/ccusage), [tokscale](https://github.com/tokscale/tokscale) and [splitrail](https://github.com/Piebald-AI/splitrail) report token usage and API cost across many agents in much more depth. `motore` focuses on one question those leave open: against what you actually pay, is each subscription worth it.
+[ccusage](https://github.com/ryoppippi/ccusage), [tokscale](https://github.com/tokscale/tokscale) and [splitrail](https://github.com/Piebald-AI/splitrail) report token usage and API cost across many agents in much more depth. `agentroi` focuses on one question those leave open: against what you actually pay, is each subscription worth it.
 
 ## License
 

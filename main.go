@@ -1,4 +1,4 @@
-// Command motore estimates whether your AI coding-agent subscriptions pay for
+// Command agentroi estimates whether your AI coding-agent subscriptions pay for
 // themselves: it reads the agents' local logs, prices the tokens at
 // pay-as-you-go API rates, and divides by what you pay each month.
 package main
@@ -16,23 +16,23 @@ import (
 	"sync"
 	"time"
 
-	"github.com/kanywst/motore/internal/collect"
-	"github.com/kanywst/motore/internal/plans"
-	"github.com/kanywst/motore/internal/pricing"
-	"github.com/kanywst/motore/internal/report"
+	"github.com/kanywst/agentroi/internal/collect"
+	"github.com/kanywst/agentroi/internal/plans"
+	"github.com/kanywst/agentroi/internal/pricing"
+	"github.com/kanywst/agentroi/internal/report"
 )
 
 var version = "dev"
 
-const usage = `motore — are your AI agent subscriptions paying off? (元取れ)
+const usage = `agentroi — are your AI agent subscriptions paying off?
 
 Usage:
-  motore [flags]                 report for the last 30 days
-  motore set SUB=PLAN ...        remember your plans (e.g. claude=max-5x chatgpt=plus copilot=pro)
-  motore plans                   list known subscriptions, plans and prices
-  motore agents                  show which agents were found and where
-  motore prices update           refresh API prices from LiteLLM
-  motore version
+  agentroi [flags]                 report for the last 30 days
+  agentroi set SUB=PLAN ...        remember your plans (e.g. claude=max-5x chatgpt=plus copilot=pro)
+  agentroi plans                   list known subscriptions, plans and prices
+  agentroi agents                  show which agents were found and where
+  agentroi prices update           refresh API prices from LiteLLM
+  agentroi version
 
 Flags:
 `
@@ -44,7 +44,7 @@ func (m *multi) Set(v string) error { *m = append(*m, v); return nil }
 
 func main() {
 	if err := run(os.Args[1:], os.Stdout); err != nil {
-		fmt.Fprintln(os.Stderr, "motore:", err)
+		fmt.Fprintln(os.Stderr, "agentroi:", err)
 		os.Exit(1)
 	}
 }
@@ -62,14 +62,14 @@ func run(args []string, out io.Writer) error {
 			if len(args) > 1 && args[1] == "update" {
 				return cmdPricesUpdate(out)
 			}
-			return errors.New("usage: motore prices update")
+			return errors.New("usage: agentroi prices update")
 		case "version", "--version", "-v":
-			fmt.Fprintln(out, "motore", version)
+			fmt.Fprintln(out, "agentroi", version)
 			return nil
 		}
 	}
 
-	fs := flag.NewFlagSet("motore", flag.ContinueOnError)
+	fs := flag.NewFlagSet("agentroi", flag.ContinueOnError)
 	fs.Usage = func() { fmt.Fprint(fs.Output(), usage); fs.PrintDefaults() }
 	days := fs.Int("days", 30, "look back this many days")
 	month := fs.String("month", "", "calendar month instead of --days (YYYY-MM, or \"last\")")
@@ -77,7 +77,7 @@ func run(args []string, out io.Writer) error {
 	untilS := fs.String("until", "", "end date YYYY-MM-DD, exclusive (default: now)")
 	var planFlags multi
 	fs.Var(&planFlags, "plan", "plan for this run, SUB=PLAN or SUB=USD (repeatable; overrides config)")
-	only := fs.String("agent", "", "only these agents (comma-separated ids, see `motore agents`)")
+	only := fs.String("agent", "", "only these agents (comma-separated ids, see `agentroi agents`)")
 	asJSON := fs.Bool("json", false, "machine-readable output")
 	detail := fs.Bool("detail", false, "every model, and the other-plan comparison for every subscription")
 	lang := fs.String("lang", "", "en or ja (default: from $LANG)")
@@ -90,7 +90,7 @@ func run(args []string, out io.Writer) error {
 		return err
 	}
 	if fs.NArg() > 0 {
-		return fmt.Errorf("unknown command %q (try motore -h)", fs.Arg(0))
+		return fmt.Errorf("unknown command %q (try agentroi -h)", fs.Arg(0))
 	}
 
 	now := time.Now()
@@ -274,7 +274,7 @@ func choosePlans(cat *plans.Catalog, flags []string) (map[string]plans.Choice, e
 
 func cmdSet(args []string, out io.Writer) error {
 	if len(args) == 0 {
-		return errors.New("usage: motore set SUB=PLAN ... (e.g. claude=max-5x chatgpt=plus; SUB=unset to remove, SUB=none for no subscription)")
+		return errors.New("usage: agentroi set SUB=PLAN ... (e.g. claude=max-5x chatgpt=plus; SUB=unset to remove, SUB=none for no subscription)")
 	}
 	cat, err := plans.Load()
 	if err != nil {
@@ -320,7 +320,7 @@ func cmdPlans(out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	fmt.Fprintf(out, "Plans as of %s (USD/month). Use: motore set SUB=PLAN, or SUB=<usd> for anything else.\n\n", cat.AsOf)
+	fmt.Fprintf(out, "Plans as of %s (USD/month). Use: agentroi set SUB=PLAN, or SUB=<usd> for anything else.\n\n", cat.AsOf)
 	for _, s := range cat.Subscriptions {
 		fmt.Fprintf(out, "%-10s %s [%s] — agents: %s\n", s.ID, s.Name, s.Billing, strings.Join(s.Agents, ", "))
 		for _, p := range s.Plans {

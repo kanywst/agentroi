@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/kanywst/motore/internal/collect"
-	"github.com/kanywst/motore/internal/plans"
-	"github.com/kanywst/motore/internal/pricing"
+	"github.com/kanywst/agentroi/internal/collect"
+	"github.com/kanywst/agentroi/internal/plans"
+	"github.com/kanywst/agentroi/internal/pricing"
 )
 
 type fake struct{ id string }

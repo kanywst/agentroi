@@ -11,7 +11,7 @@ import (
 	"sort"
 	"strings"
 
-	"github.com/kanywst/motore/internal/collect"
+	"github.com/kanywst/agentroi/internal/collect"
 )
 
 //go:embed prices.json
@@ -87,7 +87,7 @@ func CachePath() string {
 	if err != nil {
 		return ""
 	}
-	return filepath.Join(dir, "motore", "prices.json")
+	return filepath.Join(dir, "agentroi", "prices.json")
 }
 
 // Load builds the table: embedded snapshot, then a cached refresh if one

@@ -10,7 +10,7 @@ import (
 	"time"
 )
 
-// End to end: a Claude transcript plus `motore set` gives a return.
+// End to end: a Claude transcript plus `agentroi set` gives a return.
 func TestRunEndToEnd(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)

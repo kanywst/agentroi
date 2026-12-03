@@ -173,7 +173,7 @@ func Text(w io.Writer, r *Report, st Style) {
 	p := func(format string, a ...any) { fmt.Fprintf(w, format, a...) }
 	dim := func(s string) string { return st.c("2", s) }
 
-	p("%s  %s\n", st.c("1", "motore"), dim(st.t("— are your AI agent subscriptions paying off?", "— AI エージェントのサブスク、元取れてる?")))
+	p("%s  %s\n", st.c("1", "agentroi"), dim(st.t("— are your AI agent subscriptions paying off?", "— AI エージェントのサブスク、元取れてる?")))
 	p("%s\n\n", dim(fmt.Sprintf("%s %s → %s (%.0f %s)", st.t("window", "期間"),
 		r.Since.Local().Format("2006-01-02"), r.Until.Local().Format("2006-01-02"), r.Days, st.t("days", "日"))))
 
@@ -198,8 +198,8 @@ func Text(w io.Writer, r *Report, st Style) {
 			p("  %s\n", st.c("1;36", row))
 		}
 		p("\n  %s %s\n", st.t("API-equivalent value:", "API 換算の価値:"), st.c("1", usd(r.AllValue)+st.t("/mo", "/月")))
-		p("  %s\n\n", dim(st.t("Tell motore your plans to get a return: motore set claude=max-5x chatgpt=plus",
-			"プランを教えると何%元が取れてるか出る: motore set claude=max-5x chatgpt=plus")))
+		p("  %s\n\n", dim(st.t("Tell agentroi your plans to get a return: agentroi set claude=max-5x chatgpt=plus",
+			"プランを教えると何%元が取れてるか出る: agentroi set claude=max-5x chatgpt=plus")))
 	}
 
 	// Subscriptions.
