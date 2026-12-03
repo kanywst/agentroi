@@ -11,7 +11,7 @@ Everything runs locally. Nothing is uploaded; the only network call is the optio
 ## Install
 
 ```sh
-brew install kanywst/tap/agentroi
+brew install --cask kanywst/tap/agentroi
 ```
 
 Or with Go:
