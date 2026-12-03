@@ -279,7 +279,9 @@ func Text(w io.Writer, r *Report, st Style) {
 			case !m.Priced:
 				tag = st.c("33", st.t(" (no price)", " (単価不明)"))
 			}
-			p("  %s %s %s\n", dim(pad("  "+name, 22+1+10+1+8+1+8)), dim(lpad(tok(m.Tokens.Total()), 17)), dim(lpad(usd(m.USD), 18))+tag)
+			p("  %s\n", dim(fmt.Sprintf("%s %s %s %s %s %s %s %s", pad("  "+name, 22), lpad(commas(m.Requests), 10),
+				lpad(tok(m.Tokens.Input), 8), lpad(tok(m.Tokens.Output), 8), lpad(tok(m.Tokens.CacheRead), 8),
+				lpad(tok(m.Tokens.CacheWrite), 8), lpad("", 6), lpad(usd(m.USD), 11)))+tag)
 		}
 		if !st.Detail && len(a.Models) > 3 {
 			p("  %s\n", dim(fmt.Sprintf("  … +%d %s", len(a.Models)-3, st.t("more models (--detail)", "モデル (--detail で全部)"))))
@@ -303,5 +305,5 @@ func Text(w io.Writer, r *Report, st Style) {
 	for _, n := range r.NoLocalData {
 		none = append(none, n.Name)
 	}
-	p("%s\n", dim(st.t("No local token data (not counted): ", "ローカルにトークン記録がなく未集計: ")+strings.Join(none, ", ")))
+	p("%s\n", dim(st.t("Not counted (no local token data): ", "未集計 (ローカルに記録なし): ")+strings.Join(none, ", ")))
 }

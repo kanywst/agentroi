@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -23,6 +24,15 @@ import (
 )
 
 var version = "dev"
+
+func init() {
+	// `go install ...@v0.1.0` has no ldflags; take the module version instead.
+	if version == "dev" {
+		if bi, ok := debug.ReadBuildInfo(); ok && bi.Main.Version != "" && bi.Main.Version != "(devel)" {
+			version = bi.Main.Version
+		}
+	}
+}
 
 const usage = `agentroi — are your AI agent subscriptions paying off?
 
@@ -311,7 +321,11 @@ func cmdSet(args []string, out io.Writer) error {
 	if err := plans.WriteConfig(path, cfg); err != nil {
 		return err
 	}
-	fmt.Fprintln(out, "saved", path)
+	shown := path
+	if rel, err := filepath.Rel(home(), path); err == nil && !strings.HasPrefix(rel, "..") {
+		shown = "~/" + rel
+	}
+	fmt.Fprintln(out, "saved", shown)
 	return nil
 }
 

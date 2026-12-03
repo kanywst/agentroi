@@ -105,12 +105,12 @@
   ],
   "no_local_data": [
     {"name": "Cursor", "note": "Now Grok Build (SpaceX). Cursor IDE does not keep reliable token counts on disk."},
-    {"name": "Windsurf / Devin Desktop", "note": "Cascade history is encrypted protobuf; only the server-side analytics API has usage."},
-    {"name": "Devin (cloud)", "note": "Usage lives server-side."},
+    {"name": "Windsurf", "note": "Cascade history is encrypted protobuf; only the server-side analytics API has usage."},
+    {"name": "Devin", "note": "Usage lives server-side."},
     {"name": "Amp", "note": "Threads moved server-side; credits are billed at API rates."},
     {"name": "Kiro", "note": "Credit-based ($0.04/credit overage); the Auto agent stores zero token counts."},
     {"name": "Antigravity", "note": "Conversation data is protobuf; not parsed yet."},
-    {"name": "Warp / Augment / Zed", "note": "Usage is billed in dollars at API rates (+0-40%), so value / fee is about 1x by design."},
+    {"name": "Warp/Augment/Zed", "note": "Usage is billed in dollars at API rates (+0-40%), so value / fee is about 1x by design."},
     {"name": "Jules", "note": "Cloud-only; task-count limits, no token data."}
   ]
 }
