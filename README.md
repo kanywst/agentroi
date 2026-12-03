@@ -2,42 +2,25 @@
 
 Are your AI coding-agent subscriptions paying off? `agentroi` reads the logs your agents already keep on disk, prices every token at the pay-as-you-go API list rate, and divides by what you pay each month.
 
-```text
-agentroi  — are your AI agent subscriptions paying off?
-window 2026-11-04 → 2026-12-04 (30 days)
+![agentroi demo](demo/demo.gif)
 
-  █████ █   █   ██  █   █
-  █     █   █    █     █
-  █████ █████    █    █
-      █     █    █   █
-  █████     █   ███ █   █
-
-  API value $704/mo  ÷  you pay $130/mo   → 5.41x  well worth it
-
-SUBSCRIPTIONS
-  subscription           plan                     fee/mo  API value/mo  return
-  Claude                 Max 5x                     $100          $611   6.11x 611% ████████████████
-  ChatGPT (Codex)        Plus (auto)                 $20           $67   3.33x 333% █████████
-  GitHub Copilot         Pro                         $10           $26   2.62x 262% ███████
-
-AGENTS
-  agent                        reqs    input   output  cache r  cache w   days   API value
-  Claude Code                 9,000   180.0K     8.1M   990.0M    54.0M     30        $602
-    claude-opus-5-5                                              630.0M               $475
-    claude-sonnet-5-5                                            317.7M               $120
-  Codex CLI                   1,500    18.0M     2.2M    72.0M        0     21         $66
-  GitHub Copilot CLI            400     4.0M   400.0K    26.0M        0      1         $26
-```
-
-(Synthetic data. Run `agentroi --lang ja` for Japanese.)
+(Synthetic data from [`tools/demodata`](tools/demodata); recorded with [VHS](https://github.com/charmbracelet/vhs) from [`demo/demo.tape`](demo/demo.tape). Run `agentroi --lang ja` for Japanese.)
 
 Everything runs locally. Nothing is uploaded; the only network call is the optional `agentroi prices update`.
 
 ## Install
 
 ```sh
+brew install kanywst/tap/agentroi
+```
+
+Or with Go:
+
+```sh
 go install github.com/kanywst/agentroi@latest
 ```
+
+Prebuilt binaries for macOS, Linux and Windows are on the [releases page](https://github.com/kanywst/agentroi/releases); `checksums.txt` is signed with cosign (keyless).
 
 SQLite-backed agents (opencode, Goose) need the `sqlite3` CLI, which macOS ships and most Linux distributions package.
 
