@@ -1,0 +1,153 @@
+package pricing
+
+import (
+	"math"
+	"os"
+	"strings"
+	"testing"
+
+	"github.com/kanywst/motore/internal/collect"
+)
+
+func near(a, b float64) bool { return math.Abs(a-b) < 1e-9*math.Max(1, math.Abs(b)) }
+
+func table(t *testing.T) *Table {
+	t.Helper()
+	t.Setenv("XDG_CACHE_HOME", t.TempDir()) // ignore any user cache
+	t.Setenv("HOME", t.TempDir())
+	tb, err := Load("")
+	if err != nil {
+		t.Fatal(err)
+	}
+	return tb
+}
+
+func TestResolve(t *testing.T) {
+	tb := table(t)
+	cases := map[string]string{
+		"claude-opus-5-5":             "claude-opus-5-5",
+		"claude-haiku-4.5":            "claude-haiku-4-5", // Copilot spelling
+		"anthropic/claude-sonnet-4.5": "claude-sonnet-4-5",
+		"claude-sonnet-4-5-20250929":  "claude-sonnet-4-5-20250929",
+		"gpt-5.4":                     "gpt-5.4",
+		"gpt-5.3-codex":               "gpt-5.3-codex",
+		"gemini-3-pro-preview":        "gemini-3-pro-preview", // override
+		"gemini-2.5-pro":              "gemini-2.5-pro",
+		"grok-build-latest":           "grok-build-latest",
+		"claude-opus-4-8[1m]":         "claude-opus-4-8",
+		"definitely-not-a-model":      "",
+	}
+	for in, want := range cases {
+		if got := tb.Resolve(in); got != want {
+			t.Errorf("Resolve(%q) = %q, want %q", in, got, want)
+		}
+	}
+	// Prefix fallback must respect version boundaries.
+	if got := tb.Resolve("gpt-5.4-2099-01-01"); got != "gpt-5.4" {
+		t.Errorf("dated variant resolved to %q", got)
+	}
+}
+
+func TestCostOpus55(t *testing.T) {
+	tb := table(t)
+	u := collect.Usage{Model: "claude-opus-5-5", Input: 1_000_000, Output: 1_000_000, CacheRead: 1_000_000, CacheWrite5m: 1_000_000, CacheWrite1h: 1_000_000}
+	// $4 in + $20 out + $0.20 read + $5 5m write + $8 1h write
+	if c := tb.Of(u); !c.Priced || !near(c.USD, 4+20+0.2+5+8) {
+		t.Fatalf("got %+v", c)
+	}
+	u.Fast = true
+	if c := tb.Of(u); !strings.HasSuffix(c.Key, "-fast") || !near(c.USD, 2*(4+20+0.2+5+8)) {
+		t.Fatalf("fast: got %+v", c)
+	}
+	u.Fast, u.GeoUS = false, true
+	if c := tb.Of(u); !near(c.USD, 1.1*(4+20+0.2+5+8)) {
+		t.Fatalf("geo: got %+v", c)
+	}
+}
+
+func TestLongContextTierOnlyPerRequest(t *testing.T) {
+	tb := table(t)
+	u := collect.Usage{Model: "gpt-5.4", Input: 300_000, Output: 1_000_000}
+	// >272k prompt: $5 in, $22.5 out per 1M.
+	if c := tb.Of(u); !near(c.USD, 0.3*5+22.5) {
+		t.Fatalf("tiered: %+v", c)
+	}
+	u.Requests = 10 // aggregated record: base prices
+	if c := tb.Of(u); !near(c.USD, 0.3*2.5+15) {
+		t.Fatalf("aggregated: %+v", c)
+	}
+}
+
+func TestLocalAndLoggedFallback(t *testing.T) {
+	tb := table(t)
+	if c := tb.Of(collect.Usage{Model: "gemma4:e4b", Provider: "ollama", Input: 1e6}); !c.Priced || c.USD != 0 {
+		t.Fatalf("local: %+v", c)
+	}
+	if c := tb.Of(collect.Usage{Model: "mystery", Input: 1e6, LoggedCost: 1.23}); !c.Logged || c.USD != 1.23 {
+		t.Fatalf("logged: %+v", c)
+	}
+	if c := tb.Of(collect.Usage{Model: "mystery", Input: 1e6}); c.Priced {
+		t.Fatalf("unknown should be unpriced: %+v", c)
+	}
+}
+
+func TestTrim(t *testing.T) {
+	src := `{
+	 "claude-x": {"litellm_provider":"anthropic","mode":"chat","input_cost_per_token":1e-6,"output_cost_per_token":2e-6},
+	 "openrouter/anthropic/claude-x": {"litellm_provider":"openrouter","mode":"chat","input_cost_per_token":9e-6,"output_cost_per_token":9e-6},
+	 "azure_ai/claude-x-fast": {"litellm_provider":"azure_ai","mode":"chat","input_cost_per_token":2e-6,"output_cost_per_token":4e-6},
+	 "text-embedding": {"litellm_provider":"openai","mode":"embedding","input_cost_per_token":1e-7},
+	 "bedrock/foo": {"litellm_provider":"bedrock","mode":"chat","input_cost_per_token":1e-6},
+	 "sample_spec": {"note": "not a model"}
+	}`
+	b, n, err := Trim(strings.NewReader(src))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 || !strings.Contains(string(b), `"claude-x":{"input_cost_per_token":0.000001`) || !strings.Contains(string(b), "claude-x-fast") {
+		t.Fatalf("n=%d %s", n, b)
+	}
+}
+
+func TestReviewRegressions(t *testing.T) {
+	tb := table(t)
+	// H1: session/turn totals never get long-context prices.
+	agg := collect.Usage{Model: "gpt-5.4", Input: 5_000_000, Output: 100_000, Aggregate: true}
+	if c := tb.Of(agg); !near(c.USD, 5*2.5+0.1*15) {
+		t.Fatalf("aggregate priced with tier: %+v", c)
+	}
+	// H2: prefix fallback must not map a newer or cheaper variant to its parent.
+	for _, m := range []string{"x-ai/grok-4.1-fast", "grok-4-fast-reasoning-9", "grok-4.99", "gpt-5.4-mini-2099", "gemini-2.5-flash-lite-9"} {
+		if k := tb.Resolve(m); k != "" && !strings.HasPrefix(m[strings.LastIndex(m, "/")+1:], k) {
+			t.Errorf("%s resolved to unrelated %q", m, k)
+		} else if k == "grok-4" || k == "grok-4.3" || k == "gpt-5.4" || k == "gemini-2.5-flash" {
+			t.Errorf("%s resolved to parent %q", m, k)
+		}
+	}
+	// L2: provider spelled into the model id counts as local.
+	if c := tb.Of(collect.Usage{Model: "ollama_chat/deepseek-r1:14b", Input: 1e6}); c.Key != "local" {
+		t.Errorf("ollama via aider: %+v", c)
+	}
+	// L1: fast with no fast price is flagged.
+	if c := tb.Of(collect.Usage{Model: "claude-opus-4-6", Output: 1, Fast: true}); !c.FastUnpriced {
+		t.Errorf("fast without fast price not flagged: %+v", c)
+	}
+}
+
+func TestExtraPricesMergePerField(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", dir)
+	t.Setenv("HOME", dir)
+	f := dir + "/p.json"
+	if err := os.WriteFile(f, []byte(`{"models":{"claude-opus-5-5":{"input_cost_per_token":1e-6}}}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	tb, err := Load(f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := tb.Models["claude-opus-5-5"]
+	if p["input_cost_per_token"] != 1e-6 || p["output_cost_per_token"] != 2e-5 {
+		t.Fatalf("not merged: %v", p)
+	}
+}

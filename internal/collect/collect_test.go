@@ -1,0 +1,284 @@
+package collect
+
+import (
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+)
+
+func write(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func opts(home string) Options {
+	return Options{Home: home, Since: time.Date(2026, 11, 1, 0, 0, 0, 0, time.UTC), Until: time.Date(2026, 12, 1, 0, 0, 0, 0, time.UTC)}
+}
+
+func sum(us []Usage) (in, out, cr, cw int64) {
+	for _, u := range us {
+		in += u.Input
+		out += u.Output
+		cr += u.CacheRead
+		cw += u.CacheWrite5m + u.CacheWrite1h
+	}
+	return
+}
+
+func TestClaudeDedupAcrossFilesKeepsLargestOutput(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", "")
+	line := func(out int, ts string) string {
+		return `{"type":"assistant","timestamp":"` + ts + `","requestId":"req_1","sessionId":"s1","message":{"id":"msg_1","model":"claude-opus-5-5","usage":{"input_tokens":10,"cache_creation_input_tokens":100,"cache_read_input_tokens":1000,"output_tokens":` + itoa(out) + `,"cache_creation":{"ephemeral_5m_input_tokens":0,"ephemeral_1h_input_tokens":100},"speed":"fast"}}}` + "\n"
+	}
+	write(t, filepath.Join(home, ".claude/projects/p/a.jsonl"),
+		line(5, "2026-11-10T00:00:00Z")+line(50, "2026-11-10T00:00:01Z")+
+			`{"type":"assistant","timestamp":"2026-11-10T00:00:02Z","message":{"id":"x","model":"<synthetic>","usage":{"input_tokens":9,"output_tokens":9}}}`+"\n"+
+			`{"type":"user","timestamp":"2026-11-10T00:00:03Z","message":{"content":"usage"}}`+"\n")
+	// Resumed session copies the same response into another file.
+	write(t, filepath.Join(home, ".claude/projects/p/b/subagents/c.jsonl"), line(50, "2026-11-10T00:00:01Z"))
+	// Outside the window.
+	write(t, filepath.Join(home, ".claude/projects/p/d.jsonl"), strings.ReplaceAll(line(7, "2026-10-01T00:00:00Z"), "req_1", "req_2"))
+
+	us, err := claudeCode{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 1 {
+		t.Fatalf("got %d records, want 1: %+v", len(us), us)
+	}
+	u := us[0]
+	if u.Output != 50 || u.Input != 10 || u.CacheRead != 1000 || u.CacheWrite1h != 100 || u.CacheWrite5m != 0 || !u.Fast {
+		t.Fatalf("unexpected record %+v", u)
+	}
+}
+
+func TestCodexDeltasAndDuplicates(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("CODEX_HOME", "")
+	tc := func(ts string, total, last [4]int) string {
+		f := func(v [4]int) string {
+			return `{"input_tokens":` + itoa(v[0]) + `,"cached_input_tokens":` + itoa(v[1]) + `,"output_tokens":` + itoa(v[2]) + `,"reasoning_output_tokens":` + itoa(v[3]) + `,"total_tokens":` + itoa(v[0]+v[2]) + `}`
+		}
+		return `{"timestamp":"` + ts + `","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":` + f(total) + `,"last_token_usage":` + f(last) + `},"rate_limits":{"plan_type":"plus"}}}` + "\n"
+	}
+	body := `{"timestamp":"2026-11-02T00:00:00Z","type":"session_meta","payload":{"id":"sess"}}` + "\n" +
+		`{"timestamp":"2026-11-02T00:00:00Z","type":"turn_context","payload":{"model":"gpt-5.4"}}` + "\n" +
+		`{"timestamp":"2026-11-02T00:00:01Z","type":"event_msg","payload":{"type":"token_count","info":null}}` + "\n" +
+		tc("2026-11-02T00:00:02Z", [4]int{1000, 400, 100, 30}, [4]int{1000, 400, 100, 30}) +
+		tc("2026-11-02T00:00:03Z", [4]int{1000, 400, 100, 30}, [4]int{1000, 400, 100, 30}) + // re-emitted
+		tc("2026-11-02T00:00:04Z", [4]int{3000, 1400, 300, 30}, [4]int{2000, 1000, 200, 0})
+	write(t, filepath.Join(home, ".codex/sessions/2026/11/02/rollout-x.jsonl"), body)
+
+	CodexPlan = ""
+	us, err := codex{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 2 {
+		t.Fatalf("got %d records, want 2", len(us))
+	}
+	in, out, cr, _ := sum(us)
+	if in != 3000-1400 || cr != 1400 || out != 300 {
+		t.Fatalf("in=%d cr=%d out=%d", in, cr, out)
+	}
+	if us[0].Model != "gpt-5.4" || CodexPlan != "plus" {
+		t.Fatalf("model=%q plan=%q", us[0].Model, CodexPlan)
+	}
+}
+
+func TestGeminiCachedInsideInput(t *testing.T) {
+	home := t.TempDir()
+	write(t, filepath.Join(home, ".gemini/tmp/h/chats/session-1.json"), `{"sessionId":"s","messages":[
+	 {"id":"u1","type":"user","timestamp":"2026-11-03T00:00:00Z"},
+	 {"id":"g1","type":"gemini","timestamp":"2026-11-03T00:00:01Z","model":"gemini-3-pro-preview",
+	  "tokens":{"input":6261,"output":18,"cached":3017,"thoughts":353,"tool":0,"total":6632}}]}`)
+	write(t, filepath.Join(home, ".gemini/tmp/h/chats/session-2.jsonl"),
+		`{"id":"g2","type":"gemini","timestamp":"2026-11-03T00:00:02Z","model":"gemini-3-flash-preview","tokens":{"input":100,"output":10,"cached":0,"thoughts":5,"tool":2,"total":117}}`+"\n"+
+			`{"id":"g2","type":"gemini","timestamp":"2026-11-03T00:00:02Z","model":"gemini-3-flash-preview","tokens":{"input":100,"output":10,"cached":0,"thoughts":5,"tool":2,"total":117}}`+"\n")
+	us, err := geminiCLI{name: "gemini-cli", display: "Gemini CLI", dir: ".gemini"}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 2 {
+		t.Fatalf("got %d records", len(us))
+	}
+	in, out, cr, _ := sum(us)
+	if in != (6261-3017)+(100+2) || cr != 3017 || out != (18+353)+(10+5) {
+		t.Fatalf("in=%d out=%d cr=%d", in, out, cr)
+	}
+}
+
+func TestCopilotShutdownAndReceipts(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("COPILOT_HOME", "")
+	t.Setenv("XDG_CONFIG_HOME", "")
+	shutdown := `{"type":"session.shutdown","timestamp":"2026-11-05T00:00:00Z","data":{"modelMetrics":{"claude-haiku-4.5":{"requests":{"count":3,"cost":1},"usage":{"inputTokens":1000,"outputTokens":50,"cacheReadTokens":800,"cacheWriteTokens":100}}}}}` + "\n"
+	// Two process runs of one session: summed.
+	write(t, filepath.Join(home, ".copilot/session-state/a/events.jsonl"), shutdown+strings.Replace(shutdown, "11-05", "11-06", 1))
+	// A session with receipts: shutdown totals are ignored, receipts dedup by accounting id.
+	receipt := `{"type":"session.usage_record","id":"e1","timestamp":"2026-11-07T00:00:00Z","data":{"usage":{"model":"gpt-6.2-sol","inputTokens":500,"outputTokens":20,"cacheReadTokens":300,"cacheWriteTokens":0},"accounting":{"sourceSessionId":"b","sequence":1}}}` + "\n"
+	write(t, filepath.Join(home, ".copilot/session-state/b/events.jsonl"), receipt+strings.Replace(shutdown, "11-05", "11-07", 1))
+	write(t, filepath.Join(home, ".copilot/session-state/c/events.jsonl"), receipt)
+
+	us, err := copilotCLI{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 3 {
+		t.Fatalf("got %d records: %+v", len(us), us)
+	}
+	in, out, cr, cw := sum(us)
+	if in != 2*(1000-800-100)+(500-300) || out != 2*50+20 || cr != 2*800+300 || cw != 200 {
+		t.Fatalf("in=%d out=%d cr=%d cw=%d", in, out, cr, cw)
+	}
+}
+
+func TestClineAndRooCacheSemantics(t *testing.T) {
+	home := t.TempDir()
+	req := `[{"ts":1793836800000,"type":"say","say":"api_req_started","modelInfo":{"modelId":"anthropic/claude-sonnet-4.5","providerId":"openrouter"},"text":"{\"tokensIn\":1500,\"tokensOut\":40,\"cacheWrites\":200,\"cacheReads\":1000,\"cost\":0.01}"},
+	 {"ts":1793836801000,"type":"say","say":"api_req_started","text":"{\"tokensIn\":0,\"tokensOut\":0}"}]`
+	base := editorRoots(home)[0]
+	write(t, filepath.Join(base, "saoudrizwan.claude-dev/tasks/1/ui_messages.json"), req)
+	write(t, filepath.Join(base, "rooveterinaryinc.roo-cline/tasks/1/ui_messages.json"), req)
+
+	c, _ := cline{name: "cline", ext: "saoudrizwan.claude-dev"}.Collect(opts(home))
+	r, _ := cline{name: "roo-code", ext: "rooveterinaryinc.roo-cline"}.Collect(opts(home))
+	if len(c) != 1 || len(r) != 1 {
+		t.Fatalf("cline=%d roo=%d", len(c), len(r))
+	}
+	if c[0].Input != 1500 || r[0].Input != 300 || c[0].Model != "anthropic/claude-sonnet-4.5" {
+		t.Fatalf("cline=%+v roo=%+v", c[0], r[0])
+	}
+}
+
+func TestOpencodeLegacyJSON(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("OPENCODE_DATA_DIR", "")
+	t.Setenv("XDG_DATA_HOME", "")
+	write(t, filepath.Join(home, ".local/share/opencode/storage/message/ses/msg_1.json"),
+		`{"id":"msg_1","sessionID":"ses","role":"assistant","modelID":"claude-sonnet-4-6","providerID":"anthropic","time":{"created":1793836800000},"tokens":{"input":10,"output":20,"reasoning":5,"cache":{"read":30,"write":40}}}`)
+	write(t, filepath.Join(home, ".local/share/opencode/storage/message/ses/msg_2.json"),
+		`{"id":"msg_2","sessionID":"ses","role":"assistant","modelID":"x","providerID":"claude-agent","time":{"created":1793836800000},"tokens":{"input":99,"output":99,"reasoning":0,"cache":{"read":0,"write":0}}}`)
+	us, err := opencode{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 1 || us[0].Output != 25 || us[0].CacheRead != 30 || us[0].CacheWrite5m != 40 {
+		t.Fatalf("%+v", us)
+	}
+}
+
+func TestQwenUsageMetadata(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("QWEN_DATA_DIR", "")
+	write(t, filepath.Join(home, ".qwen/projects/p/chats/a.jsonl"),
+		`{"uuid":"1","type":"assistant","timestamp":"2026-11-04T00:00:00Z","sessionId":"s","model":"qwen3-coder-plus","usageMetadata":{"promptTokenCount":1000,"candidatesTokenCount":200,"thoughtsTokenCount":50,"cachedContentTokenCount":400,"totalTokenCount":1250}}`+"\n")
+	write(t, filepath.Join(home, ".qwen/projects/p/chats/archive/a.jsonl"),
+		`{"uuid":"1","type":"assistant","timestamp":"2026-11-04T00:00:00Z","sessionId":"s","model":"qwen3-coder-plus","usageMetadata":{"promptTokenCount":1000,"candidatesTokenCount":200,"thoughtsTokenCount":50,"cachedContentTokenCount":400,"totalTokenCount":1250}}`+"\n")
+	us, _ := qwenCode{}.Collect(opts(home))
+	if len(us) != 1 || us[0].Input != 600 || us[0].CacheRead != 400 || us[0].Output != 250 {
+		t.Fatalf("%+v", us)
+	}
+}
+
+func TestGrokBuild(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("GROK_HOME", "")
+	write(t, filepath.Join(home, ".grok/sessions/%2Fx/s1/updates.jsonl"),
+		`{"timestamp":1793836800,"params":{"sessionId":"s1","update":{"sessionUpdate":"turn_completed","usage":{"modelUsage":{"grok-4.5-build":{"inputTokens":1000,"outputTokens":100,"cachedReadTokens":600,"cacheCreationTokens":100,"reasoningTokens":40}}}}}}`+"\n")
+	us, _ := grokBuild{}.Collect(opts(home))
+	if len(us) != 1 || us[0].Input != 300 || us[0].CacheRead != 600 || us[0].Model != "grok-4.5" {
+		t.Fatalf("%+v", us)
+	}
+}
+
+func TestDroidSessionTotals(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("DROID_SESSIONS_DIR", "")
+	write(t, filepath.Join(home, ".factory/sessions/p/abc.settings.json"),
+		`{"model":"claude-opus-5-5","providerLock":"anthropic","providerLockTimestamp":"2026-11-08T00:00:00Z","tokenUsage":{"inputTokens":10,"outputTokens":20,"cacheCreationTokens":30,"cacheReadTokens":40,"thinkingTokens":5,"totalTokens":105}}`)
+	us, _ := factoryDroid{}.Collect(opts(home))
+	if len(us) != 1 || us[0].Output != 25 {
+		t.Fatalf("%+v", us)
+	}
+}
+
+func itoa(n int) string {
+	if n == 0 {
+		return "0"
+	}
+	var b []byte
+	for n > 0 {
+		b = append([]byte{byte('0' + n%10)}, b...)
+		n /= 10
+	}
+	return string(b)
+}
+
+func TestGooseSQLite(t *testing.T) {
+	bin, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("sqlite3 not installed")
+	}
+	home := t.TempDir()
+	t.Setenv("GOOSE_PATH_ROOT", "")
+	db := filepath.Join(home, ".local/share/goose/sessions/sessions.db")
+	if err := os.MkdirAll(filepath.Dir(db), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sql := `CREATE TABLE sessions(id TEXT, model_config_json TEXT, provider_name TEXT, created_at TEXT,
+	  total_tokens INT, input_tokens INT, output_tokens INT, accumulated_total_tokens INT, accumulated_input_tokens INT, accumulated_output_tokens INT);
+	  INSERT INTO sessions VALUES('s1','{"model_name":"gpt-5.4"}','openai','2026-11-09 10:00:00',0,10,5,0,1000,200);
+	  INSERT INTO sessions VALUES('s2','{"model_name":"gpt-5.4"}','openai','2025-01-01 10:00:00',0,10,5,0,1000,200);`
+	if out, err := exec.Command(bin, db, sql).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	us, err := goose{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 1 || us[0].Input != 1000 || us[0].Output != 200 || us[0].Model != "gpt-5.4" {
+		t.Fatalf("%+v", us)
+	}
+}
+
+func TestSameRootReadOnce(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("CLAUDE_CONFIG_DIR", filepath.Join(home, ".claude")+","+filepath.Join(home, ".claude/"))
+	write(t, filepath.Join(home, ".claude/projects/p/a.jsonl"),
+		`{"type":"assistant","timestamp":"2026-11-10T00:00:00Z","message":{"model":"claude-opus-5-5","usage":{"input_tokens":1,"output_tokens":1}}}`+"\n")
+	if n := len(claudeCode{}.Paths(opts(home))); n != 1 {
+		t.Fatalf("paths %d", n)
+	}
+	us, _ := claudeCode{}.Collect(opts(home))
+	if len(us) != 1 {
+		t.Fatalf("read %d times", len(us))
+	}
+}
+
+func TestSQLitePathWithHash(t *testing.T) {
+	bin, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("sqlite3 not installed")
+	}
+	db := filepath.Join(t.TempDir(), "App Support#1?x", "s.db")
+	if err := os.MkdirAll(filepath.Dir(db), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command(bin, db, "CREATE TABLE t(a); INSERT INTO t VALUES(7);").CombinedOutput(); err != nil {
+		t.Fatalf("%v %s", err, out)
+	}
+	rows, err := sqliteJSON(db, "SELECT a FROM t")
+	if err != nil || len(rows) != 1 {
+		t.Fatalf("%v %v", rows, err)
+	}
+}

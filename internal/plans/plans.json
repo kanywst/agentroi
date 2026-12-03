@@ -1,0 +1,116 @@
+{
+  "as_of": "2026-12-04",
+  "subscriptions": [
+    {
+      "id": "claude", "vendor": "Anthropic", "name": "Claude", "billing": "quota",
+      "agents": ["claude-code"],
+      "source": "https://claude.com/pricing",
+      "plans": [
+        {"id": "pro", "name": "Pro", "usd": 20},
+        {"id": "max-5x", "name": "Max 5x", "usd": 100, "aliases": ["max", "max5", "max5x"]},
+        {"id": "ultra", "name": "Ultra", "usd": 200, "aliases": ["max-20x", "max20", "max20x"]},
+        {"id": "team-standard", "name": "Team Standard", "usd": 25, "aliases": ["team"]},
+        {"id": "team-premium", "name": "Team Premium", "usd": 125}
+      ]
+    },
+    {
+      "id": "chatgpt", "vendor": "OpenAI", "name": "ChatGPT (Codex)", "billing": "quota",
+      "agents": ["codex"],
+      "source": "https://learn.chatgpt.com/docs/pricing",
+      "plans": [
+        {"id": "free", "name": "Free", "usd": 0},
+        {"id": "go", "name": "Go", "usd": 8},
+        {"id": "plus", "name": "Plus", "usd": 20},
+        {"id": "pro-100", "name": "Pro $100", "usd": 100, "aliases": ["pro"]},
+        {"id": "pro-200", "name": "Pro $200", "usd": 200},
+        {"id": "pro-500", "name": "Pro $500", "usd": 500},
+        {"id": "business", "name": "Business", "usd": 25, "aliases": ["team"]}
+      ]
+    },
+    {
+      "id": "google-ai", "vendor": "Google", "name": "Google AI (Gemini CLI)", "billing": "quota",
+      "agents": ["gemini-cli"],
+      "source": "https://gemini.google/subscriptions/",
+      "note": "USD prices are from third-party pages; Google's own page showed only local currency.",
+      "plans": [
+        {"id": "free", "name": "Free", "usd": 0},
+        {"id": "ai-plus", "name": "AI Plus", "usd": 4.99},
+        {"id": "ai-pro", "name": "AI Pro", "usd": 19.99, "aliases": ["pro"]},
+        {"id": "ai-ultra-5x", "name": "AI Ultra 5x", "usd": 99.99},
+        {"id": "ai-ultra", "name": "AI Ultra 20x", "usd": 199.99, "aliases": ["ultra"]}
+      ]
+    },
+    {
+      "id": "grok", "vendor": "SpaceX (ex-Cursor)", "name": "Grok Build", "billing": "quota",
+      "agents": ["grok-build"],
+      "source": "https://grok.com/pricing",
+      "plans": [
+        {"id": "free", "name": "Free", "usd": 0},
+        {"id": "plus", "name": "Plus", "usd": 8},
+        {"id": "premium", "name": "Premium", "usd": 30},
+        {"id": "super", "name": "Super", "usd": 100},
+        {"id": "ultra", "name": "Ultra", "usd": 200}
+      ]
+    },
+    {
+      "id": "copilot", "vendor": "GitHub", "name": "GitHub Copilot", "billing": "credits",
+      "agents": ["copilot-cli"],
+      "source": "https://github.com/features/copilot/plans",
+      "note": "Since 2026-06-01 Copilot bills AI credits at API token rates, so value / fee is about 1x plus the included credit bonus.",
+      "plans": [
+        {"id": "free", "name": "Free", "usd": 0},
+        {"id": "pro", "name": "Pro", "usd": 10},
+        {"id": "pro-plus", "name": "Pro+", "usd": 39, "aliases": ["pro+"]},
+        {"id": "max", "name": "Max", "usd": 100},
+        {"id": "business", "name": "Business", "usd": 19},
+        {"id": "enterprise", "name": "Enterprise", "usd": 39}
+      ]
+    },
+    {
+      "id": "opencode", "vendor": "opencode", "name": "opencode Go", "billing": "quota",
+      "agents": ["opencode"],
+      "source": "https://opencode.ai/docs/go/",
+      "note": "Only usage through opencode's own providers counts here; opencode usage with your own keys is listed under Bring your own key.",
+      "plans": [
+        {"id": "go", "name": "Go", "usd": 10},
+        {"id": "go-plus", "name": "Go Plus", "usd": 40},
+        {"id": "zen", "name": "Zen (pay as you go)", "usd": 0, "billing": "api"}
+      ]
+    },
+    {
+      "id": "factory", "vendor": "Factory", "name": "Factory Droid", "billing": "quota",
+      "agents": ["droid"],
+      "source": "https://factory.com/pricing",
+      "plans": [
+        {"id": "free", "name": "Free (BYOK)", "usd": 0, "billing": "byok"},
+        {"id": "pro", "name": "Pro", "usd": 20},
+        {"id": "plus", "name": "Plus", "usd": 100},
+        {"id": "max", "name": "Max", "usd": 200}
+      ]
+    },
+    {
+      "id": "qwen", "vendor": "Alibaba", "name": "Qwen Code", "billing": "quota",
+      "agents": ["qwen-code"],
+      "source": "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/",
+      "note": "No official USD price found; pass your own with --plan qwen=<usd>.",
+      "plans": []
+    },
+    {
+      "id": "byok", "vendor": "-", "name": "Bring your own key", "billing": "byok",
+      "agents": ["cline", "roo-code", "kilo-code", "goose", "aider"],
+      "_also": "opencode usage through non-opencode providers",
+      "note": "You pay the provider per token, so the API-equivalent value is your actual spend: there is no subscription to amortize.",
+      "plans": []
+    }
+  ],
+  "no_local_data": [
+    {"name": "Cursor", "note": "Now Grok Build (SpaceX). Cursor IDE does not keep reliable token counts on disk."},
+    {"name": "Windsurf / Devin Desktop", "note": "Cascade history is encrypted protobuf; only the server-side analytics API has usage."},
+    {"name": "Devin (cloud)", "note": "Usage lives server-side."},
+    {"name": "Amp", "note": "Threads moved server-side; credits are billed at API rates."},
+    {"name": "Kiro", "note": "Credit-based ($0.04/credit overage); the Auto agent stores zero token counts."},
+    {"name": "Antigravity", "note": "Conversation data is protobuf; not parsed yet."},
+    {"name": "Warp / Augment / Zed", "note": "Usage is billed in dollars at API rates (+0-40%), so value / fee is about 1x by design."},
+    {"name": "Jules", "note": "Cloud-only; task-count limits, no token data."}
+  ]
+}
