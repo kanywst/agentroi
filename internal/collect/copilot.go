@@ -13,7 +13,10 @@ import (
 // Token usage is only written in session.shutdown events (data.modelMetrics),
 // one per process run; a resumed session writes a second shutdown covering
 // just the resumed run (verified: request counts match the turns since
-// resume), so every shutdown is summed. inputTokens includes cacheReadTokens.
+// resume), so every shutdown is summed. inputTokens is the API's prompt_tokens,
+// so it includes cacheReadTokens (cached_tokens); Copilot CLI 1.0.19 emits
+// cacheWriteTokens as a constant 0 on every path, so subtracting it is a no-op
+// today and stays correct if a later version starts filling it in.
 // Sessions killed without a clean shutdown have no usage on disk.
 type copilotCLI struct{}
 
