@@ -44,10 +44,8 @@ changelog:
 homebrew_casks:
   - name: agentroi
     binaries: [agentroi]
-    # Prereleases stay out of the tap; without the tap token (not set yet on a
-    # fresh repo) the cask is only built, and the workflow uploads it as an
-    # artifact so it can be committed to the tap by hand.
-    skip_upload: '{{ if index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}auto{{ else }}true{{ end }}'
+    # A v1.2.3-rc1 tag is a prerelease; keep it out of the tap.
+    skip_upload: auto
     # Casks are downloaded with curl, so the binary carries com.apple.quarantine
     # and Gatekeeper refuses to run it unsigned.
     custom_block: |
