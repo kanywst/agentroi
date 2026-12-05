@@ -34,6 +34,8 @@ func TestResolve(t *testing.T) {
 		"gpt-5.3-codex":               "gpt-5.3-codex",
 		"gemini-3-pro-preview":        "gemini-3-pro-preview", // override
 		"gemini-2.5-pro":              "gemini-2.5-pro",
+		"gemini-3.1-pro":              "gemini-3.1-pro-preview", // Antigravity spelling
+		"gemini-3.8-flash-high":       "gemini-3.8-flash",
 		"grok-build-latest":           "grok-build-latest",
 		"claude-opus-4-8[1m]":         "claude-opus-4-8",
 		"definitely-not-a-model":      "",

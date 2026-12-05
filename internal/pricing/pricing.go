@@ -186,6 +186,11 @@ func candidates(model string) []string {
 	// Older Anthropic order: claude-3-5-sonnet / claude-3.7-sonnet.
 	add(strings.ReplaceAll(base, ".", "-"))
 	add(strings.TrimSuffix(base, "-preview"))
+	// Antigravity names Gemini models without the -preview the price list
+	// still carries (gemini-3.1-pro vs gemini-3.1-pro-preview).
+	if !strings.HasSuffix(base, "-preview") {
+		add(base + "-preview")
+	}
 	return out
 }
 
