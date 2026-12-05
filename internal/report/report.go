@@ -3,6 +3,8 @@
 package report
 
 import (
+	"fmt"
+	"math"
 	"sort"
 	"strings"
 	"time"
@@ -79,7 +81,43 @@ type SubRow struct {
 	Return     float64  `json:"return"`              // MonthlyUSD / FeeUSD (0 when no fee)
 	Alts       []Alt    `json:"if_on_plan,omitempty"`
 	Note       string   `json:"note,omitempty"`
+	// Quota is how much of each usage-limit window the agents reported
+	// using, from their own logs (Codex) or the status line (Claude Code).
+	Quota []QuotaRow `json:"quota,omitempty"`
+	// Fit says which plans the weekly peak would fit in, when the vendor
+	// publishes how the plans' weekly limits compare.
+	Fit *Fit `json:"plan_fit,omitempty"`
 }
+
+// QuotaRow summarizes the readings of one usage-limit window.
+type QuotaRow struct {
+	Window   string    `json:"window"` // "5h", "7d", ...
+	Hours    float64   `json:"window_hours"`
+	Peak     float64   `json:"peak_pct"`
+	Latest   float64   `json:"latest_pct"`
+	LatestAt time.Time `json:"latest_at"`
+	First    time.Time `json:"first_reading"`
+	Readings int       `json:"readings"`
+}
+
+// FitRow is one plan's weekly limit, scaled from the plan you are on.
+type FitRow struct {
+	Plan    string  `json:"plan"`
+	USD     float64 `json:"usd"`
+	PeakPct float64 `json:"peak_pct"` // the observed weekly peak, on this plan
+	Current bool    `json:"current,omitempty"`
+}
+
+// Fit compares the weekly peak against every plan with a published capacity.
+type Fit struct {
+	PeakPct  float64  `json:"peak_pct"`
+	Plans    []FitRow `json:"plans"`
+	Cheapest string   `json:"cheapest_fitting_plan,omitempty"` // empty when none fits
+	Headroom float64  `json:"headroom_pct"`                    // a plan fits below this peak
+}
+
+// FitHeadroom leaves room for a heavier week than the one observed.
+const FitHeadroom = 80.0
 
 type Report struct {
 	Since       time.Time      `json:"since"`
@@ -94,18 +132,22 @@ type Report struct {
 	PricesAsOf  string         `json:"prices_as_of"`
 	PlansAsOf   string         `json:"plans_as_of"`
 	NoLocalData []plans.NoData `json:"no_local_data"`
+	// Daily is the API value per local day and subscription, for history.
+	Daily map[string]map[string]float64 `json:"-"`
 }
 
 // AgentData is one collector's output.
 type AgentData struct {
-	C     collect.Collector
-	Usage []collect.Usage
-	Err   error
+	C      collect.Collector
+	Usage  []collect.Usage
+	Quotas []collect.Quota
+	Err    error
 }
 
 // Build prices usage and joins it with the chosen plans.
 func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[string]plans.Choice, since, until time.Time) *Report {
-	r := &Report{Since: since, Until: until, PricesAsOf: tbl.Generated, PlansAsOf: cat.AsOf, NoLocalData: cat.NoLocalData}
+	r := &Report{Since: since, Until: until, PricesAsOf: tbl.Generated, PlansAsOf: cat.AsOf, NoLocalData: cat.NoLocalData,
+		Daily: map[string]map[string]float64{}}
 	r.Days = until.Sub(since).Hours() / 24
 	if r.Days <= 0 {
 		r.Days = 1
@@ -115,7 +157,11 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 	byAgent := map[string]*AgentRow{}
 	subValue := map[string]float64{}
 	subAgents := map[string][]string{}
+	subQuotas := map[string][]collect.Quota{}
 	for _, d := range data {
+		if sid := SubFor(cat, d.C.Name(), ""); sid != "" {
+			subQuotas[sid] = append(subQuotas[sid], d.Quotas...)
+		}
 		a := &AgentRow{ID: d.C.Name(), Name: d.C.Display()}
 		if d.Err != nil {
 			a.Err = d.Err.Error()
@@ -149,8 +195,13 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 			if c.FastUnpriced {
 				a.FastNoPrice += req
 			}
+			day := u.Time.Local().Format("2006-01-02")
 			if sid := SubFor(cat, a.ID, u.Provider); sid != "" {
 				subValue[sid] += c.USD
+				if r.Daily[day] == nil {
+					r.Daily[day] = map[string]float64{}
+				}
+				r.Daily[day][sid] += c.USD
 				if l := subAgents[sid]; len(l) == 0 || l[len(l)-1] != a.Name {
 					subAgents[sid] = append(l, a.Name)
 				}
@@ -158,7 +209,7 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 			if u.Session != "" {
 				sessions[u.Session] = true
 			}
-			days[u.Time.Local().Format("2006-01-02")] = true
+			days[day] = true
 			if a.First.IsZero() || u.Time.Before(a.First) {
 				a.First = u.Time
 			}
@@ -188,6 +239,7 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 		row := &SubRow{ID: s.ID, Name: s.Name, Billing: s.Billing, Note: s.Note}
 		row.Agents = subAgents[s.ID]
 		row.ValueUSD = subValue[s.ID]
+		row.Quota = quotaRows(subQuotas[s.ID])
 		used := len(row.Agents) > 0
 		ch, has := chosen[s.ID]
 		if !used && !has {
@@ -210,6 +262,9 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 					row.Alts = append(row.Alts, Alt{Plan: p.Name, USD: p.USD, Return: row.MonthlyUSD / p.USD})
 				}
 			}
+		}
+		if has {
+			row.Fit = planFit(s, ch.Plan, row.Quota)
 		}
 		r.Subs = append(r.Subs, row)
 	}
@@ -240,4 +295,69 @@ func SubFor(cat *plans.Catalog, agent, provider string) string {
 		return s.ID
 	}
 	return ""
+}
+
+func windowLabel(d time.Duration) string {
+	h := d.Hours()
+	if h >= 24 && math.Mod(h, 24) == 0 {
+		return fmt.Sprintf("%gd", h/24)
+	}
+	return fmt.Sprintf("%gh", h)
+}
+
+func quotaRows(qs []collect.Quota) []QuotaRow {
+	by := map[time.Duration]*QuotaRow{}
+	var order []time.Duration
+	for _, q := range qs {
+		r := by[q.Window]
+		if r == nil {
+			r = &QuotaRow{Window: windowLabel(q.Window), Hours: q.Window.Hours()}
+			by[q.Window] = r
+			order = append(order, q.Window)
+		}
+		r.Readings++
+		r.Peak = math.Max(r.Peak, q.UsedPct)
+		if !q.At.Before(r.LatestAt) {
+			r.Latest, r.LatestAt = q.UsedPct, q.At
+		}
+		if r.First.IsZero() || q.At.Before(r.First) {
+			r.First = q.At
+		}
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i] < order[j] })
+	var out []QuotaRow
+	for _, d := range order {
+		out = append(out, *by[d])
+	}
+	return out
+}
+
+// planFit scales the weekly peak to every plan with a published weekly
+// capacity: 40% of Max 5x is 200% of Pro and 20% of Ultra.
+func planFit(s *plans.Subscription, cur plans.Plan, qs []QuotaRow) *Fit {
+	if cur.WeeklyCapacity <= 0 {
+		return nil
+	}
+	var week *QuotaRow
+	for i := range qs {
+		if qs[i].Hours == 7*24 {
+			week = &qs[i]
+		}
+	}
+	if week == nil {
+		return nil
+	}
+	f := &Fit{PeakPct: week.Peak, Headroom: FitHeadroom}
+	best := -1.0
+	for _, p := range s.Plans {
+		if p.WeeklyCapacity <= 0 {
+			continue
+		}
+		row := FitRow{Plan: p.Name, USD: p.USD, PeakPct: week.Peak * cur.WeeklyCapacity / p.WeeklyCapacity, Current: p.ID == cur.ID}
+		f.Plans = append(f.Plans, row)
+		if row.PeakPct < FitHeadroom && (best < 0 || p.USD < best) {
+			best, f.Cheapest = p.USD, p.Name
+		}
+	}
+	return f
 }

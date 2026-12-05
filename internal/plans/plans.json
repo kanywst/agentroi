@@ -5,10 +5,11 @@
       "id": "claude", "vendor": "Anthropic", "name": "Claude", "billing": "quota",
       "agents": ["claude-code"],
       "source": "https://claude.com/pricing",
+      "note": "weekly_capacity is the weekly limit relative to Pro: Max is 5x Pro usage, Ultra 10x Pro usage every week with no 5-hour limit.",
       "plans": [
-        {"id": "pro", "name": "Pro", "usd": 20},
-        {"id": "max-5x", "name": "Max 5x", "usd": 100, "aliases": ["max", "max5", "max5x"]},
-        {"id": "ultra", "name": "Ultra", "usd": 200, "aliases": ["max-20x", "max20", "max20x"]},
+        {"id": "pro", "name": "Pro", "usd": 20, "weekly_capacity": 1},
+        {"id": "max-5x", "name": "Max 5x", "usd": 100, "aliases": ["max", "max5", "max5x"], "weekly_capacity": 5},
+        {"id": "ultra", "name": "Ultra", "usd": 200, "aliases": ["max-20x", "max20", "max20x"], "weekly_capacity": 10},
         {"id": "team-standard", "name": "Team Standard", "usd": 25, "aliases": ["team"]},
         {"id": "team-premium", "name": "Team Premium", "usd": 125}
       ]

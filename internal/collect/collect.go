@@ -48,6 +48,9 @@ type Options struct {
 	Since time.Time
 	Until time.Time
 	Home  string
+	// QuotaLog is the Claude Code rate-limit log `agentroi statusline`
+	// writes (QuotaLogPath); empty skips it.
+	QuotaLog string
 }
 
 // Collector finds and parses one agent's local data.

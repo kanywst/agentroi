@@ -66,6 +66,7 @@ var (
 )
 
 func (c claudeCode) Collect(o Options) ([]Usage, error) {
+	readQuotaLog(o.QuotaLog, o)
 	var files []string
 	for _, root := range c.Paths(o) {
 		for _, f := range walk(root, func(_, base string) bool { return strings.HasSuffix(base, ".jsonl") }) {

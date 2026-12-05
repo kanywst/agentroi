@@ -66,8 +66,17 @@ type codexPayload struct {
 		Last  *codexTok `json:"last_token_usage"`
 	} `json:"info"`
 	RateLimits *struct {
-		PlanType string `json:"plan_type"`
+		PlanType  string          `json:"plan_type"`
+		Primary   *codexRateLimit `json:"primary"`
+		Secondary *codexRateLimit `json:"secondary"`
 	} `json:"rate_limits"`
+}
+
+// codexRateLimit is one usage-limit window as Codex logs it.
+type codexRateLimit struct {
+	UsedPercent   float64 `json:"used_percent"`
+	WindowMinutes int64   `json:"window_minutes"`
+	ResetsAt      int64   `json:"resets_at"` // unix seconds
 }
 
 var (
@@ -132,6 +141,23 @@ func (c codex) Collect(o Options) ([]Usage, error) {
 				}
 				if p.RateLimits != nil && p.RateLimits.PlanType != "" && l.Timestamp > latestPlanTime {
 					latestPlanTime, CodexPlan = l.Timestamp, p.RateLimits.PlanType
+				}
+				if p.RateLimits != nil {
+					if t := parseTime(l.Timestamp); o.in(t) && (forkStart.IsZero() || !t.Before(forkStart)) {
+						for _, rl := range []*codexRateLimit{p.RateLimits.Primary, p.RateLimits.Secondary} {
+							if rl == nil || rl.WindowMinutes <= 0 {
+								continue
+							}
+							key := session + "|q|" + strconv.FormatInt(rl.WindowMinutes, 10) + "|" +
+								strconv.FormatFloat(rl.UsedPercent, 'f', -1, 64) + "|" + strconv.FormatInt(rl.ResetsAt, 10)
+							if seen[key] {
+								continue
+							}
+							seen[key] = true
+							addQuota(Quota{Agent: c.Name(), Window: time.Duration(rl.WindowMinutes) * time.Minute,
+								UsedPct: rl.UsedPercent, ResetsAt: unixMilli(rl.ResetsAt), At: t})
+						}
+					}
 				}
 				if p.Info == nil {
 					return

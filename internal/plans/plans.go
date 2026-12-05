@@ -21,6 +21,9 @@ type Plan struct {
 	USD     float64  `json:"usd"`
 	Aliases []string `json:"aliases"`
 	Billing string   `json:"billing"` // overrides the subscription's billing when set
+	// WeeklyCapacity is the weekly usage limit relative to the
+	// subscription's smallest paid plan (0 = not published).
+	WeeklyCapacity float64 `json:"weekly_capacity"`
 }
 
 type Subscription struct {

@@ -44,6 +44,7 @@ agentroi --since 2026-11-01 --until 2026-12-01
 agentroi --detail                          # every model, and the return on every other plan
 agentroi --json                            # for scripts and dashboards
 agentroi --lang ja                         # Japanese (the default follows $LANG)
+agentroi history                           # the return month by month
 agentroi agents                            # which agents were found, and where
 agentroi plans                             # the plan catalog, with prices and sources
 agentroi prices update                     # refresh API prices from LiteLLM
@@ -52,6 +53,20 @@ agentroi prices update                     # refresh API prices from LiteLLM
 A plan is `SUBSCRIPTION=PLAN` (`claude=pro`, `copilot=pro+`) or `SUBSCRIPTION=USD` for anything the catalog does not have (`qwen=12`, or `claude=150` for a discounted seat). `set` writes them to `~/.config/agentroi/config.json`; `--plan` overrides it for one run. Without a plan, agentroi shows the API value and the return each plan would give.
 
 Codex logs your ChatGPT plan, so it is picked up without `set`. ChatGPT Pro is logged as plain `pro` and taken to be the $100 tier; set `chatgpt=pro-200` or `pro-500` if you pay more.
+
+### Usage limits and the plan that fits
+
+Codex writes how much of its 5-hour and weekly limits you have used into its session logs, and agentroi shows the peak under the subscription. Claude Code hands its limits only to the status line command, so to record them, point the status line at agentroi in `~/.claude/settings.json`:
+
+```json
+{ "statusLine": { "type": "command", "command": "agentroi statusline" } }
+```
+
+It prints the last return and the limits (`roi 4.9x · 5h 23% · 7d 41%`) and logs each change. Once a weekly reading is in the window, the report scales the weekly peak to every Claude plan (Max is 5x Pro's weekly limit, Ultra 10x) and names the cheapest one that stays under 80%.
+
+### History
+
+Claude Code deletes transcripts after 30 days by default. Every report without `--agent` keeps the API value of each whole day in agentroi's cache, and a day older than four weeks is never lowered when its logs thin out. `agentroi history` shows the months side by side, against the plans you have set today.
 
 ## What the number means
 
@@ -103,7 +118,7 @@ Not counted, because their usage is not on disk in a form that can be read: Curs
 
 ## Privacy
 
-- agentroi only reads. It never changes an agent's files, and the only thing it writes is its own config (`set`) and price cache (`prices update`).
+- agentroi only reads. It never changes an agent's files. It writes only to its own config (`set`) and its user cache directory: the price snapshot (`prices update`), the API value per day and subscription (`history.json`), and the Claude Code limits the status line receives (`claude-quota.jsonl`).
 - Nothing leaves your machine. The one network call is `agentroi prices update`, which downloads LiteLLM's public price table from GitHub. There is no telemetry.
 - The report shows token counts, model names and dollar amounts. Prompts, code and project names are never read into it.
 

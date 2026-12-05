@@ -18,6 +18,7 @@ import (
 	"time"
 
 	"github.com/kanywst/agentroi/internal/collect"
+	"github.com/kanywst/agentroi/internal/history"
 	"github.com/kanywst/agentroi/internal/plans"
 	"github.com/kanywst/agentroi/internal/pricing"
 	"github.com/kanywst/agentroi/internal/report"
@@ -41,6 +42,8 @@ Usage:
   agentroi set SUB=PLAN ...        remember your plans (e.g. claude=max-5x chatgpt=plus copilot=pro)
   agentroi plans                   list known subscriptions, plans and prices
   agentroi agents                  show which agents were found and where
+  agentroi history                 the return month by month, kept after the agents delete old logs
+  agentroi statusline              Claude Code status line: records its rate limits, prints the return
   agentroi prices update           refresh API prices from LiteLLM
   agentroi version
 
@@ -68,6 +71,10 @@ func run(args []string, out io.Writer) error {
 			return cmdPlans(out)
 		case "agents":
 			return cmdAgents(out)
+		case "history":
+			return cmdHistory(args[1:], out)
+		case "statusline":
+			return cmdStatusline(os.Stdin, out)
 		case "prices":
 			if len(args) > 1 && args[1] == "update" {
 				return cmdPricesUpdate(out)
@@ -155,7 +162,7 @@ func run(args []string, out io.Writer) error {
 	if err != nil {
 		return err
 	}
-	data := gather(collect.Options{Since: since, Until: until, Home: home()}, want)
+	data := gather(collect.Options{Since: since, Until: until, Home: home(), QuotaLog: collect.QuotaLogPath()}, want)
 
 	chosen, err := choosePlans(cat, planFlags)
 	if err != nil {
@@ -180,6 +187,16 @@ func run(args []string, out io.Writer) error {
 		}
 	}
 	rep := report.Build(data, tbl, cat, chosen, since, until)
+	if len(want) == 0 {
+		// Keep the per-day values for `agentroi history`, and the headline
+		// for the status line. A cache failure is not worth failing the report.
+		hs := history.Load(history.Path())
+		hs.Merge(wholeDays(rep.Daily, since, until, now), now)
+		if *days == 30 && *month == "" && *sinceS == "" && *untilS == "" && len(planFlags) == 0 {
+			hs.Last = &history.Last{At: now, Return: rep.Return, ValueUSD: rep.TotalValue, FeeUSD: rep.TotalFee}
+		}
+		_ = hs.Save(history.Path())
+	}
 
 	if *asJSON {
 		enc := json.NewEncoder(out)
@@ -252,6 +269,13 @@ func gather(o collect.Options, want map[string]bool) []report.AgentData {
 		}()
 	}
 	wg.Wait()
+	byAgent := map[string][]collect.Quota{}
+	for _, q := range collect.TakeQuotas() {
+		byAgent[q.Agent] = append(byAgent[q.Agent], q)
+	}
+	for i := range res {
+		res[i].Quotas = byAgent[res[i].C.Name()]
+	}
 	return res
 }
 
@@ -405,4 +429,99 @@ func cmdPricesUpdate(out io.Writer) error {
 	}
 	fmt.Fprintf(out, "updated %d model prices -> %s\n", n, path)
 	return nil
+}
+
+func cmdHistory(args []string, out io.Writer) error {
+	fs := flag.NewFlagSet("agentroi history", flag.ContinueOnError)
+	var planFlags multi
+	fs.Var(&planFlags, "plan", "plan for this run, SUB=PLAN or SUB=USD (repeatable; overrides config)")
+	asJSON := fs.Bool("json", false, "machine-readable output")
+	lang := fs.String("lang", "", "en or ja (default: from $LANG)")
+	noColor := fs.Bool("no-color", false, "disable colors")
+	priceFile := fs.String("prices", "", "extra price file to override prices")
+	if err := fs.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			return nil
+		}
+		return err
+	}
+	tbl, err := pricing.Load(*priceFile)
+	if err != nil {
+		return fmt.Errorf("prices: %w", err)
+	}
+	cat, err := plans.Load()
+	if err != nil {
+		return err
+	}
+	now := time.Now()
+	// Every log still on disk, then the cache for the days that are gone.
+	data := gather(collect.Options{Until: now, Home: home()}, nil)
+	chosen, err := choosePlans(cat, planFlags)
+	if err != nil {
+		return err
+	}
+	rep := report.Build(data, tbl, cat, chosen, now.AddDate(-10, 0, 0), now)
+	hs := history.Load(history.Path())
+	hs.Merge(rep.Daily, now)
+	_ = hs.Save(history.Path())
+
+	fees := map[string]float64{}
+	for id, ch := range chosen {
+		if b := ch.Billing(); b != "byok" && b != "api" && ch.Plan.USD > 0 {
+			fees[id] = ch.Plan.USD
+		}
+	}
+	rows := report.HistoryRows(hs.Months(now), fees, now)
+	if *asJSON {
+		enc := json.NewEncoder(out)
+		enc.SetIndent("", "  ")
+		return enc.Encode(rows)
+	}
+	report.History(out, rows, report.Style{
+		Color: !*noColor && os.Getenv("NO_COLOR") == "" && isTTY(out),
+		JA:    *lang == "ja" || (*lang == "" && strings.HasPrefix(os.Getenv("LANG"), "ja")),
+	})
+	return nil
+}
+
+// cmdStatusline is meant for Claude Code's statusLine setting. Claude Code
+// passes its rate limits on stdin and nowhere else, so this records them for
+// the report, then prints one line from the last report and the limits.
+func cmdStatusline(in io.Reader, out io.Writer) error {
+	// This runs after every message in Claude Code. It never fails: a schema
+	// change or an unwritable cache must not blank the status line.
+	b, _ := io.ReadAll(io.LimitReader(in, 1<<20))
+	qs, _ := collect.ParseStatus(b, time.Now())
+	_ = collect.AppendQuotaLog(collect.QuotaLogPath(), qs)
+	var parts []string
+	if last := history.Load(history.Path()).Last; last != nil && last.FeeUSD > 0 {
+		parts = append(parts, fmt.Sprintf("roi %.1fx", last.Return))
+	}
+	for _, q := range qs {
+		label := "5h"
+		if q.Window >= 24*time.Hour {
+			label = "7d"
+		}
+		parts = append(parts, fmt.Sprintf("%s %.0f%%", label, q.UsedPct))
+	}
+	fmt.Fprintln(out, strings.Join(parts, " · "))
+	return nil
+}
+
+// wholeDays keeps the days the window covers from midnight to midnight, plus
+// today. A day cut by the window's start holds only part of its usage, and
+// merging it would overwrite the complete day an earlier run cached.
+func wholeDays(daily map[string]map[string]float64, since, until, now time.Time) map[string]map[string]float64 {
+	today := now.Format("2006-01-02")
+	out := map[string]map[string]float64{}
+	for d, v := range daily {
+		start, err := time.ParseInLocation("2006-01-02", d, time.Local)
+		if err != nil {
+			continue
+		}
+		if d == today && !until.Before(now) && !start.Before(since) || !start.Before(since) && !start.AddDate(0, 0, 1).After(until) {
+			out[d] = v
+		}
+	}
+	return out
 }

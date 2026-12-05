@@ -44,6 +44,7 @@ agentroi --since 2026-11-01 --until 2026-12-01
 agentroi --detail                          # 全モデルと、他プランにした場合の倍率
 agentroi --json                            # スクリプトやダッシュボード向け
 agentroi --lang en                         # 英語 (既定は $LANG に従う)
+agentroi history                           # 月ごとの推移
 agentroi agents                            # 見つかったエージェントと場所
 agentroi plans                             # プラン一覧 (価格と出典つき)
 agentroi prices update                     # API 単価を LiteLLM から更新
@@ -52,6 +53,20 @@ agentroi prices update                     # API 単価を LiteLLM から更新
 プランは `サブスク=プラン` (`claude=pro`、`copilot=pro+`) か、一覧にないものは `サブスク=USD` (`qwen=12`、割引で $150 なら `claude=150`) で指定します。`set` は `~/.config/agentroi/config.json` に書き込み、`--plan` はその実行だけ上書きします。プラン未設定なら、API 換算額と各プランにした場合の倍率を出します。
 
 ChatGPT のプランは Codex のログに残るので、`set` しなくても拾います。ただし ChatGPT Pro はログ上ただの `pro` なので $100 のプランとみなします。もっと払っているなら `chatgpt=pro-200` か `pro-500` を設定してください。
+
+### 利用枠と、足りるプラン
+
+Codex は 5 時間枠と週の枠をどれだけ使ったかをセッションログに書くので、サブスクの行の下に最大値を出します。Claude Code は利用枠をステータスラインのコマンドにしか渡さないので、記録するには `~/.claude/settings.json` でステータスラインを agentroi に向けてください。
+
+```json
+{ "statusLine": { "type": "command", "command": "agentroi statusline" } }
+```
+
+直近の倍率と利用枠 (`roi 4.9x · 5h 23% · 7d 41%`) を表示し、変化をログに残します。期間内に週の枠の記録があれば、レポートは週の最大値を Claude の各プランに換算し (週の枠は Max が Pro の 5 倍、Ultra が 10 倍)、80% 未満に収まる一番安いプランを出します。
+
+### 推移
+
+Claude Code は既定で 30 日たったトランスクリプトを消します。`--agent` なしでレポートを出すたびに、まるごと期間に入った日の API 換算額を agentroi のキャッシュに残し、4 週間より古い日の値はログが減っても下げません。`agentroi history` で月ごとに並べて見られます。月額はいま設定しているプランで計算します。
 
 ## 数字の意味
 
@@ -103,7 +118,7 @@ opencode はルーターなので、使用量は請求先に振り分けます�
 
 ## プライバシー
 
-- agentroi は読むだけです。エージェントのファイルは変更せず、書き込むのは自分の設定 (`set`) と価格キャッシュ (`prices update`) だけです。
+- agentroi は読むだけです。エージェントのファイルは変更しません。書き込むのは自分の設定 (`set`) と、ユーザーキャッシュディレクトリにある価格スナップショット (`prices update`)、日ごと・サブスクごとの API 換算額 (`history.json`)、ステータスラインが受け取った Claude Code の利用枠 (`claude-quota.jsonl`) だけです。
 - 外部には何も送りません。ネットワークに出るのは `agentroi prices update` が GitHub から LiteLLM の公開価格表を取ってくるときだけです。テレメトリはありません。
 - レポートに出るのはトークン数、モデル名、金額です。プロンプト、コード、プロジェクト名は取り込みません。
 
