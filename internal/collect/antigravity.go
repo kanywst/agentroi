@@ -45,13 +45,25 @@ func (antigravity) Paths(o Options) []string {
 				c = append(c, r)
 			}
 		}
-		return existing(c...)
+		return withDB(existing(c...))
 	}
 	for _, d := range []string{"antigravity", "antigravity-cli", "antigravity-ide", "antigravity-backup", "antigravity-acp"} {
 		c = append(c, filepath.Join(o.Home, ".gemini", d, "conversations"))
 	}
 	c = append(c, filepath.Join(o.Home, ".config", "antigravity", "conversations"))
-	return existing(c...)
+	return withDB(existing(c...))
+}
+
+// withDB keeps the directories holding a conversation database. Older
+// Antigravity builds left opaque .pb files there instead, which agentroi cannot read.
+func withDB(dirs []string) []string {
+	var out []string
+	for _, d := range dirs {
+		if m, _ := filepath.Glob(filepath.Join(d, "*.db")); len(m) > 0 {
+			out = append(out, d)
+		}
+	}
+	return out
 }
 
 type agEvent struct {
