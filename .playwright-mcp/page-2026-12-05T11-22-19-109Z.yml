@@ -1,0 +1,339 @@
+- generic [ref=e1]:
+  - generic [ref=e2]:
+    - banner [ref=e3]:
+      - generic [ref=e4]:
+        - generic [ref=e5]:
+          - link [ref=e6] [cursor=pointer]:
+            - /url: /chat
+            - img "logo" [ref=e7]
+          - navigation [ref=e9]:
+            - link "Chat" [ref=e10] [cursor=pointer]:
+              - /url: /chat
+            - link "API" [ref=e11] [cursor=pointer]:
+              - /url: /model-api
+            - link "Coding Plan" [ref=e12] [cursor=pointer]:
+              - /url: /subscribe
+            - link "Pricing" [ref=e13] [cursor=pointer]:
+              - /url: /pricing
+            - link "Contact" [ref=e14] [cursor=pointer]:
+              - /url: /contact
+            - link "Docs" [ref=e15] [cursor=pointer]:
+              - /url: https://docs.z.ai/guides/overview/quick-start
+        - generic [ref=e17]:
+          - generic [ref=e18] [cursor=pointer]:
+            - generic "English" [ref=e25]:
+              - text: English
+              - combobox "Switch language" [ref=e26]
+            - img "down" [ref=e28]
+          - button "Login" [ref=e32] [cursor=pointer]
+    - main [ref=e34]:
+      - main [ref=e35]:
+        - generic [ref=e36]:
+          - generic [ref=e37]:
+            - heading "GLM Coding Plan" [level=1] [ref=e38]
+            - paragraph [ref=e39]: Your AI partner for tasks and code
+          - generic [ref=e42]:
+            - paragraph [ref=e43]: Ditch multiple tool subscriptions. A single plan unlocks a full suite of Agent tools
+            - generic [ref=e44]:
+              - generic [ref=e45]:
+                - img "ZCode" [ref=e46]
+                - generic [ref=e47]: ZCode
+              - generic [ref=e48]:
+                - img "AutoClaw" [ref=e49]
+                - generic [ref=e50]: AutoClaw
+              - generic [ref=e51]:
+                - img "Claude Code" [ref=e52]
+                - generic [ref=e53]: Claude Code
+              - generic [ref=e54]:
+                - img "Codex" [ref=e55]
+                - generic [ref=e56]: Codex
+              - generic [ref=e57]:
+                - img "WorkBuddy" [ref=e58]
+                - generic [ref=e59]: WorkBuddy
+              - generic [ref=e60]:
+                - img "TraeWork" [ref=e61]
+                - generic [ref=e62]: TraeWork
+              - generic [ref=e63]:
+                - img "CodeBuddy" [ref=e64]
+                - generic [ref=e65]: CodeBuddy
+              - generic [ref=e66]:
+                - img "TraeCode" [ref=e67]
+                - generic [ref=e68]: TraeCode
+              - generic [ref=e69]:
+                - img "OpenCode" [ref=e70]
+                - generic [ref=e71]: OpenCode
+              - generic [ref=e72]:
+                - img "Cursor" [ref=e73]
+                - generic [ref=e74]: Cursor
+              - generic [ref=e75]:
+                - img "OpenClaw" [ref=e76]
+                - generic [ref=e77]: OpenClaw
+            - link "Quick Start Guide" [ref=e78] [cursor=pointer]:
+              - /url: https://docs.z.ai/devpack/quick-start
+        - generic [ref=e80]:
+          - generic [ref=e81]:
+            - generic [ref=e82]:
+              - button "Individual" [ref=e84] [cursor=pointer]
+              - button "Team" [ref=e86] [cursor=pointer]
+            - tabpanel [ref=e90]:
+              - generic [ref=e92]:
+                - generic [ref=e93]:
+                  - button "Monthly" [active] [ref=e95] [cursor=pointer]
+                  - button "Quarterly · 20% off" [ref=e98] [cursor=pointer]:
+                    - generic [ref=e99]:
+                      - generic [ref=e100]: Quarterly
+                      - generic [ref=e101]: · 20% off
+                  - button "Yearly · 30% off" [ref=e102] [cursor=pointer]:
+                    - generic [ref=e103]:
+                      - generic [ref=e104]: Yearly
+                      - generic [ref=e105]: · 30% off
+                - generic [ref=e106]:
+                  - generic [ref=e107] [cursor=pointer]:
+                    - generic [ref=e108]:
+                      - heading "Lite" [level=2] [ref=e110]
+                      - paragraph [ref=e111]: Daily use
+                    - generic [ref=e112]:
+                      - generic [ref=e115]:
+                        - text: $18
+                        - generic [ref=e116]: /month
+                      - button "Subscribe" [ref=e119]
+                      - generic [ref=e121]:
+                        - list [ref=e122]:
+                          - listitem [ref=e123]:
+                            - generic [ref=e126]: 10,000 Credits / week
+                        - list [ref=e129]:
+                          - listitem [ref=e130]:
+                            - generic [ref=e133]: Built for lightweight iteration on small repo
+                          - listitem [ref=e134]:
+                            - generic [ref=e137]: Rolling access to the latest flagship models and features
+                          - listitem [ref=e138]:
+                            - generic [ref=e141]: Supports 20+ agent tools, including ZCode, Claude Code, and more.
+                          - listitem [ref=e142]:
+                            - generic [ref=e145]: Default data privacy
+                  - generic [ref=e146] [cursor=pointer]:
+                    - generic [ref=e147]:
+                      - generic [ref=e148]:
+                        - heading "Pro" [level=2] [ref=e149]
+                        - generic [ref=e150]: Popular
+                      - paragraph [ref=e151]: Frequent use
+                    - generic [ref=e152]:
+                      - generic [ref=e155]:
+                        - text: $80
+                        - generic [ref=e156]: /month
+                      - button "Subscribe" [ref=e159]
+                      - generic [ref=e161]:
+                        - list [ref=e162]:
+                          - listitem [ref=e163]:
+                            - generic [ref=e166]: 6× Lite usage
+                        - list [ref=e169]:
+                          - listitem [ref=e170]:
+                            - generic [ref=e173]: All Lite benefits
+                          - listitem [ref=e174]:
+                            - generic [ref=e177]: Built for day-to-day development on mid-sized repo
+                          - listitem [ref=e178]:
+                            - generic [ref=e181]: Priority access to the latest flagship models and features
+                          - listitem [ref=e182]:
+                            - generic [ref=e185]: Includes a curated selection of MCP tools
+                          - listitem [ref=e186]:
+                            - generic [ref=e189]: Faster generation speeds
+                  - generic [ref=e190] [cursor=pointer]:
+                    - generic [ref=e191]:
+                      - generic [ref=e192]:
+                        - heading "Max" [level=2] [ref=e193]
+                        - generic [ref=e194]: Max Usage
+                      - paragraph [ref=e195]: Power use
+                    - generic [ref=e196]:
+                      - generic [ref=e199]:
+                        - text: $168
+                        - generic [ref=e200]: /month
+                      - button "Subscribe" [ref=e203]
+                      - generic [ref=e205]:
+                        - list [ref=e206]:
+                          - listitem [ref=e207]:
+                            - generic [ref=e210]: 14× Lite usage
+                        - list [ref=e213]:
+                          - listitem [ref=e214]:
+                            - generic [ref=e217]: All Pro benefits
+                          - listitem [ref=e218]:
+                            - generic [ref=e221]: Built for advanced users working on mid-to-large repo
+                          - listitem [ref=e222]:
+                            - generic [ref=e225]: First access to the latest flagship models and features
+                          - listitem [ref=e226]:
+                            - generic [ref=e229]: Dedicated resources during peak times
+                - paragraph [ref=e230]: Prices shown don't include applicable tax. Price and plans are subject to change at Z.AI's discretion.
+          - generic [ref=e235]:
+            - heading "Invite Friends, Earn Credits" [level=2] [ref=e236]
+            - generic [ref=e237]:
+              - text: Up to 20% back, no limits and never expires
+              - img [ref=e238] [cursor=pointer]
+            - button "Invite Now" [ref=e241] [cursor=pointer]
+        - generic [ref=e243]:
+          - generic [ref=e244]:
+            - generic [ref=e375]:
+              - heading "Coding Reliably deliver production-grade code" [level=2] [ref=e376]: CodingReliably deliver production-grade code
+              - generic [ref=e377]:
+                - generic [ref=e378]:
+                  - generic [ref=e379] [cursor=pointer]:
+                    - generic [ref=e380]: Deeper Reasoning with Scaling Loop
+                    - paragraph [ref=e382]: Powered by the Loop Transformer architecture, GLM-5.4 recurrently reuses network layers for deeper reasoning, achieving intelligence rivaling 2–3T parameter models.
+                  - generic [ref=e384] [cursor=pointer]:
+                    - generic [ref=e385]: Native Visual Coding for Universal Creation
+                    - generic:
+                      - paragraph: Equipped with native visual coding capabilities, it renders videos and builds 3D games directly from code, while integrating with professional software for mechanical modeling and motion simulation.
+                  - generic [ref=e386] [cursor=pointer]:
+                    - generic [ref=e387]: Autonomous Planning for Complex Workflows
+                    - generic:
+                      - paragraph: Significantly enhanced multi-stage decomposition and self-verification allow it to orchestrate tools, self-correct, and seamlessly deliver end-to-end complex tasks from a single goal.
+                  - generic [ref=e388] [cursor=pointer]:
+                    - generic [ref=e389]: Validated by 10,000+ Real-World Scenarios
+                    - generic:
+                      - paragraph: Tested across 10,000+ verifiable environments and nine major programming languages, significantly boosting the model's proficiency in end-to-end software engineering
+                - img "Deeper Reasoning with Scaling Loop" [ref=e391]
+            - generic [ref=e245]:
+              - generic [ref=e248]:
+                - generic [ref=e249]: Pair with ZCode, the official IDE — revolutionize your productivity
+                - generic [ref=e250]: An agent-powered coding environment deeply optimized for GLM models
+              - link "Download" [ref=e251] [cursor=pointer]:
+                - /url: https://zcode.z.ai/en
+          - generic [ref=e253]:
+            - generic [ref=e392]:
+              - heading "Cowork Efficiently complete complex work tasks" [level=2] [ref=e393]: CoworkEfficiently complete complex work tasks
+              - generic [ref=e394]:
+                - generic [ref=e395]:
+                  - generic [ref=e396] [cursor=pointer]:
+                    - generic [ref=e397]: Deep Search & Research
+                    - paragraph [ref=e399]: Cross-source intelligent retrieval and information synthesis, delivering structured research reports fast — so every decision is backed by evidence.
+                  - generic [ref=e401] [cursor=pointer]:
+                    - generic [ref=e402]: Business Data Analysis
+                    - generic:
+                      - paragraph: Upload multi-dimensional business data to auto-generate visual charts, with in-depth business insights and operational recommendations.
+                  - generic [ref=e403] [cursor=pointer]:
+                    - generic [ref=e404]: Creative Ideation & Brainstorming
+                    - generic:
+                      - paragraph: Break through mental boundaries and spark inspiration from multiple angles, turning vague ideas into actionable plans — fast.
+                  - generic [ref=e405] [cursor=pointer]:
+                    - generic [ref=e406]: Automated Task Execution
+                    - generic:
+                      - paragraph: Autonomously run complex workflows end to end, from instruction to delivery — cutting repetitive work and freeing up time for what matters.
+                - img "Deep Search & Research" [ref=e408]
+            - generic [ref=e254]:
+              - generic [ref=e257]:
+                - generic [ref=e258]: Pair with AutoClaw to embrace a new AI-powered workflow
+                - generic [ref=e259]: Built for real work with expert knowledge bases and ready-to-use skills.
+              - link "Download & Get Bonus" [ref=e260] [cursor=pointer]:
+                - /url: https://zwork.z.ai/?channel=AutoClaw9
+          - generic [ref=e262]:
+            - heading "Boost R&D Efficiency Effortless Management" [level=2] [ref=e263]:
+              - generic [ref=e264]: Boost R&D Efficiency
+              - generic [ref=e265]: Effortless Management
+            - generic [ref=e266]:
+              - generic [ref=e280]:
+                - generic [ref=e281]: Unified seat & permission management
+                - paragraph [ref=e282]: Flexibly add or remove team members in bulk or individually, with full centralized control over seats and permissions across your organization.
+              - generic [ref=e287]:
+                - generic [ref=e288]: Team usage & R&D efficiency dashboard
+                - paragraph [ref=e289]: Real-time visibility into team-wide usage and member activity — helping managers accurately assess R&D performance and optimize resource allocation.
+              - generic [ref=e293]:
+                - generic [ref=e294]: Enterprise-grade data security assurance
+                - paragraph [ref=e295]: "Your data is never used for model training.And it's protected end to end by enterprise-grade security: encrypted, access-controlled, and fully auditable."
+          - generic [ref=e296]:
+            - heading "Top-Tier IDE Recommendations" [level=2] [ref=e297]
+            - generic [ref=e298]:
+              - button "Show Kilo Code recommendation" [expanded] [ref=e299]:
+                - img "Kilo Code" [ref=e301]
+                - paragraph [ref=e302]: Kilo Code
+                - paragraph [ref=e304]: Developers don’t just care about raw "IQ"—they care about high-efficiency output without worrying about costs or constraints. The GLM Coding Initiative tackles this pain point head-on. Paired with Kilo Code, it lets you leave the anxiety behind and focus entirely on the heavy lifting of real-world development.
+              - button "Show Cline recommendation" [ref=e305] [cursor=pointer]:
+                - img "Cline" [ref=e307]
+                - paragraph [ref=e308]: Cline
+                - generic:
+                  - paragraph: Cline works with a vast array of model providers, and the GLM Coding Initiative stands out as one of our smoothest integrations yet. With its developer-friendly pricing, generous quotas, and latency that perfectly fits real-world Agent workflows, its value proposition is hard to beat for anyone seeking a high-performance, cost-effective AI coding solution.
+              - button "Show Crush recommendation" [ref=e309] [cursor=pointer]:
+                - img "Crush" [ref=e311]
+                - paragraph [ref=e312]: Crush
+                - generic:
+                  - paragraph: As one of today’s premier model families, the GLM series—with its open-source roots and aggressive pricing—proves the team’s commitment to competing at the highest level. We utilized GLM to architect critical components of Crush and the experience was exceptional. We highly recommend it to any team serious about building products on top of LLMs.
+              - button "Show Factory recommendation" [ref=e313] [cursor=pointer]:
+                - img "Factory" [ref=e315]
+                - paragraph [ref=e316]: Factory
+                - generic:
+                  - paragraph: GLM delivers frontier intelligence at a fraction of the cost. It thinks through system design before coding, handling complex refactors with ease. Built for endurance, it maintains perfect coherence across multi-step workflows and generates crisp documentation with professional diagrams. It is the definitive intersection of performance and affordability.
+          - generic [ref=e317]:
+            - heading "FAQ" [level=2] [ref=e318]
+            - generic [ref=e409]:
+              - button "What is the usage limit for the plan?" [ref=e411] [cursor=pointer]
+              - button "Which models are supported by the plan?" [ref=e416] [cursor=pointer]
+              - button "Can the plan be used in OpenClaw?" [ref=e421] [cursor=pointer]
+              - button "How many concurrent connections does the plan support, and why does it sometimes feel like there's only one concurrent connection?" [ref=e426] [cursor=pointer]
+              - button "Why does it still report error “1113 Insufficient Balance” after purchasing the coding package? Why is the account balance still deducted after purchasing the coding package?" [ref=e431] [cursor=pointer]
+              - button "How can I check whether the coding package was applied to a charge?" [ref=e436] [cursor=pointer]
+              - button "How do I cancel auto-renewal?" [ref=e441] [cursor=pointer]
+              - button "Team Plan Questions？" [ref=e446] [cursor=pointer]
+              - button "Feedback & Support" [ref=e451] [cursor=pointer]
+          - generic [ref=e319]:
+            - heading "Step into the era of AI-native work with GLM" [level=2] [ref=e320]
+            - button "Subscribe Now" [ref=e321] [cursor=pointer]
+    - contentinfo [ref=e323]:
+      - generic [ref=e325]:
+        - generic [ref=e326]: Z.ai
+        - generic [ref=e329]:
+          - heading "Product" [level=3] [ref=e330]
+          - list [ref=e331]:
+            - listitem [ref=e332]:
+              - link "Language Models" [ref=e333] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/llm/glm-5.1
+            - listitem [ref=e334]:
+              - link "Vision Models" [ref=e335] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/vlm/glm-5v-turbo
+            - listitem [ref=e336]:
+              - link "Video Gen Models" [ref=e337] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/video/cogvideox-3
+            - listitem [ref=e338]:
+              - link "Agent" [ref=e339] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/agents/slide
+        - generic [ref=e340]:
+          - heading "Documents" [level=3] [ref=e341]
+          - list [ref=e342]:
+            - listitem [ref=e343]:
+              - link "Quick Start" [ref=e344] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/overview/quick-start
+            - listitem [ref=e345]:
+              - link "Overview" [ref=e346] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/overview/overview
+            - listitem [ref=e347]:
+              - link "API Reference" [ref=e348] [cursor=pointer]:
+                - /url: https://docs.z.ai/api-reference/introduction
+            - listitem [ref=e349]:
+              - link "Coding Plan" [ref=e350] [cursor=pointer]:
+                - /url: https://docs.z.ai/devpack/overview
+        - generic [ref=e351]:
+          - heading "Contact" [level=3] [ref=e352]
+          - list [ref=e353]:
+            - listitem [ref=e354]:
+              - link "Contact Sales" [ref=e355] [cursor=pointer]:
+                - /url: /consultation?type=zaiweb
+            - listitem [ref=e356]:
+              - link "X.com" [ref=e357] [cursor=pointer]:
+                - /url: https://x.com/Zai_org
+            - listitem [ref=e358]:
+              - link "Discord" [ref=e359] [cursor=pointer]:
+                - /url: https://discord.com/invite/QR7SARHRxK
+            - listitem [ref=e360]:
+              - link "More" [ref=e361] [cursor=pointer]:
+                - /url: /contact
+        - generic [ref=e362]:
+          - heading "Others" [level=3] [ref=e363]
+          - list [ref=e364]:
+            - listitem [ref=e365]:
+              - link "API Keys" [ref=e366] [cursor=pointer]:
+                - /url: https://z.ai/manage-apikey/apikey-list
+            - listitem [ref=e367]:
+              - link "Billing" [ref=e368] [cursor=pointer]:
+                - /url: https://z.ai/manage-apikey/billing
+            - listitem [ref=e369]:
+              - link "Transparency" [ref=e370] [cursor=pointer]:
+                - /url: https://docs.z.ai/guides/transparency
+            - listitem [ref=e371]:
+              - link "Terms & Policy" [ref=e372] [cursor=pointer]:
+                - /url: https://docs.z.ai/legal-agreement/privacy-policy
+  - alert [ref=e374]

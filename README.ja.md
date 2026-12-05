@@ -31,7 +31,7 @@ go install github.com/kanywst/agentroi@latest
 
 [releases](https://github.com/kanywst/agentroi/releases) にもバイナリがあります (macOS、Linux、Windows。`checksums.txt` は cosign の keyless 署名付き)。
 
-opencode と Goose はデータを SQLite に置いていて、agentroi は `sqlite3` CLI 経由で読みます。macOS には最初から入っています。Linux ではディストリビューションの `sqlite3` パッケージを入れてください。
+opencode、Goose、ZCode、Antigravity はデータを SQLite に置いていて、agentroi は `sqlite3` CLI 経由で読みます。macOS には最初から入っています。Linux ではディストリビューションの `sqlite3` パッケージを入れてください。
 
 ## 使い方
 
@@ -80,21 +80,21 @@ Claude Code は既定で 30 日たったトランスクリプトを消します�
 
 | 課金方式 | サブスク | 倍率の読み方 |
 | --- | --- | --- |
-| 上限付き | Claude、ChatGPT (Codex)、Google AI (Gemini CLI)、Grok、Factory (Droid)、opencode Go、Qwen | お得度そのもの。ヘビーに使えば数倍は普通 |
+| 上限付き | Claude、ChatGPT (Codex)、Google AI (Gemini CLI、Antigravity)、Grok、Factory (Droid)、opencode Go、Qwen、Kimi (Kimi Code)、Z.ai GLM Coding Plan (ZCode) | お得度そのもの。ヘビーに使えば数倍は普通 |
 | API 単価のクレジット | GitHub Copilot (2026-06-01 以降) | 1 倍前後が設計どおり。付属クレジットを超えた分はボーナスではなく請求に乗る超過分 |
 | 自分の API キー | Cline、Roo Code、Kilo Code、Goose、Aider | 実際に払った額。割る月額はない |
 
-opencode はルーターなので、使用量は請求先に振り分けます。opencode 自身のプロバイダ経由は opencode Go に、Copilot プロバイダ経由は Copilot に、それ以外は自分の API キーに入ります。Cline で Claude Code プロバイダを通したリクエストは Claude Code 側に任せて、二重には数えません。
+opencode はルーターなので、使用量は請求先に振り分けます。opencode 自身のプロバイダ経由は opencode Go に、Copilot プロバイダ経由は Copilot に、それ以外は自分の API キーに入ります。ZCode も同じで、Z.ai 自身のプロバイダ経由は GLM Coding Plan に、自分のキーで設定したプロバイダ経由は自分の API キーに入ります。Cline で Claude Code プロバイダを通したリクエストは Claude Code 側に任せて、二重には数えません。
 
 ## 使用量トラッカーとの違い
 
 | | [ccusage](https://github.com/ccusage/ccusage)、[tokscale](https://github.com/junhoyeo/tokscale)、[splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
 | --- | --- | --- |
 | 答える問い | 何トークン使って、API ならいくらか | 各サブスクが月額に見合っているか |
-| プランと月額 | 扱わない | 出典つき・日付つきで 9 サブスクを収録。Codex のプランはログから検出 |
+| プランと月額 | 扱わない | 出典つき・日付つきで 11 サブスクを収録。Codex のプランはログから検出 |
 | 課金方式 | 区別しない | 上限付き、API 単価のクレジット、自分のキーを分けて出す |
 | レポート | 日別、月別、セッション別、ライブダッシュボード、ランキング | 1 画面: サブスク別・エージェント別の倍率 |
-| エージェント | 14 以上 | 13 (下の表) |
+| エージェント | 14 以上 | 16 (下の表) |
 
 細かい内訳はトラッカーで見てください。agentroi は、トラッカーが答えない問いだけに答えます。
 
@@ -105,7 +105,10 @@ opencode はルーターなので、使用量は請求先に振り分けます�
 | Claude Code | `~/.claude/projects/**/*.jsonl`、`~/.config/claude`、`$CLAUDE_CONFIG_DIR` | 再開セッションやサブエージェントをまたいで message id と request id で重複除去 |
 | Codex CLI | `$CODEX_HOME/sessions`、`archived_sessions` | ターンごとの差分。繰り返された token count と fork に再生された履歴は除外 |
 | Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | |
+| Antigravity | `~/.gemini/antigravity*/conversations/*.db`、`~/.config/antigravity/conversations`、`$ANTIGRAVITY_DATA_DIR` | SQLite 内の protobuf。step、generation、retry に重ねて残る 1 回の呼び出しは 1 回だけ数える |
 | Qwen Code | `~/.qwen/projects/*/chats/**/*.jsonl` | アーカイブ済みのチャットも 1 回だけ数える |
+| Kimi Code | `~/.kimi/sessions/**/wire.jsonl`、`~/.kimi-code/sessions/**/wire.jsonl`、`$KIMI_DATA_DIR` | Kimi Code のセッション累計は除外。`kimi-for-coding` は 2026-04-20 より前を K2.5、以降を K2.6 で計算 |
+| ZCode | `~/.zcode/cli/db/db.sqlite`、`$ZCODE_HOME` | 完了した呼び出しだけ。プロジェクトのパスを持つ session テーブルは読まない |
 | GitHub Copilot CLI | `~/.copilot/session-state/*/events.jsonl` | 呼び出しごとの記録があればそれを、なければ実行ごとの合計を使う |
 | opencode | `~/.local/share/opencode/opencode.db`、古い版は `storage/message` | |
 | Cline、Roo Code、Kilo Code | VS Code、Cursor、Windsurf、VSCodium、Kiro の拡張ストレージ内の `tasks/*/ui_messages.json` | |
@@ -114,7 +117,7 @@ opencode はルーターなので、使用量は請求先に振り分けます�
 | Goose | `sessions.db` | セッション合計。キャッシュの内訳なし |
 | Aider | `--analytics-log` のファイル (`$AIDER_ANALYTICS_LOG` か `~/.aider/analytics.jsonl`) | チャット履歴は千単位に丸められているので使わない |
 
-使用量が読める形で手元に残らないため数えないもの: Cursor IDE、Windsurf と Devin Desktop、クラウドの Devin、Amp、Kiro、Antigravity、Warp、Augment、Zed、Jules。理由は `agentroi plans` に個別に出ます。
+使用量が読める形で手元に残らないため数えないもの: Cursor IDE、Windsurf と Devin Desktop、クラウドの Devin、Amp、Kiro、Warp、Augment、Zed、Jules。理由は `agentroi plans` に個別に出ます。
 
 ## プライバシー
 

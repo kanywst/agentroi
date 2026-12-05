@@ -1,0 +1,269 @@
+- generic [ref=f7e6]:
+  - generic [ref=f7e7]:
+    - button "兑换码" [ref=f7e8] [cursor=pointer]
+    - link "我的订阅" [ref=f7e9] [cursor=pointer]:
+      - /url: /membership/subscription
+    - button [ref=f7e10] [cursor=pointer]
+  - generic [ref=f7e13]:
+    - generic [ref=f7e14]:
+      - generic [ref=f7e17]: 购买提醒：K3.1 Pro 发布初期可能出现排队或请求失败，实际等待时间受整体负载影响，请按需购买。
+      - img [ref=f7e20] [cursor=pointer]
+    - generic [ref=f7e22]:
+      - heading "登月计划由此奏响" [level=1] [ref=f7e26]
+      - paragraph [ref=f7e27]: 升级 Kimi 会员，解锁更快模型、更高并发与更强研究能力，让思考与研究不再受限
+    - generic [ref=f7e28]:
+      - button "个人版" [ref=f7e29] [cursor=pointer]
+      - button "企业版" [ref=f7e30] [cursor=pointer]
+      - button "API" [ref=f7e31] [cursor=pointer]
+    - generic [ref=f7e32]:
+      - generic [ref=f7e33]:
+        - generic [ref=f7e34]:
+          - paragraph [ref=f7e35]: 按你的节奏解锁更多可能
+          - generic [ref=f7e36]:
+            - button "连续包月" [active] [ref=f7e37] [cursor=pointer]
+            - button "连续包年 最高立省 $480" [ref=f7e38] [cursor=pointer]:
+              - text: 连续包年
+              - generic [ref=f7e39]: 最高立省 $480
+        - generic [ref=f7e40]:
+          - generic [ref=f7e41]:
+            - generic [ref=f7e860]:
+              - generic [ref=f7e861]: Plus
+              - paragraph [ref=f7e875]: 效率升级
+              - paragraph [ref=f7e876]:
+                - generic [ref=f7e877]: $
+                - generic [ref=f7e878]: "19"
+                - generic [ref=f7e879]: / 月
+              - paragraph [ref=f7e880]: 按月计费
+              - button "订阅" [ref=f7e882] [cursor=pointer]
+              - generic [ref=f7e884]:
+                - generic [ref=f7e885]: 更多 Agent 额度
+                - generic [ref=f7e890]: 3D 建模 / 3D 网页
+                - generic [ref=f7e895]: Office 文件处理
+                - generic [ref=f7e900]: 深度研究
+                - generic [ref=f7e905]: 网站部署
+                - generic [ref=f7e910]: Agent 多任务并行
+                - generic [ref=f7e915]: Kimi Code 可调用
+              - paragraph [ref=f7e921]: 实验性功能
+              - generic [ref=f7e922]:
+                - generic [ref=f7e923]: 定制化看板，包含小组件任务
+                - generic [ref=f7e930]: 定时任务，自动执行推送
+                - generic [ref=f7e937]: 集群功能
+                - generic [ref=f7e942]: 多 Agent 并行，数倍生产力
+                - generic [ref=f7e947]: 会员插件
+                - generic [ref=f7e952]: 制作并发布带数据库的网站
+            - generic [ref=f7e957]:
+              - generic [ref=f7e958]: Pro
+              - paragraph [ref=f7e973]: 专业优选
+              - paragraph [ref=f7e974]:
+                - generic [ref=f7e975]: $
+                - generic [ref=f7e976]: "39"
+                - generic [ref=f7e977]: / 月
+              - paragraph [ref=f7e978]: 按月计费
+              - button "订阅" [ref=f7e980] [cursor=pointer]
+              - generic [ref=f7e982]:
+                - generic [ref=f7e983]: 2 倍 Agent 额度
+                - generic [ref=f7e988]: 3D 建模 / 3D 网页
+                - generic [ref=f7e993]: Office 文件处理
+                - generic [ref=f7e998]: 深度研究
+                - generic [ref=f7e1003]: 网站部署
+                - generic [ref=f7e1008]: Agent 多任务并行
+                - generic [ref=f7e1013]: Kimi Code 可调用
+                - generic [ref=f7e1018]: 支持使用 K3.1 Pro Highspeed
+              - paragraph [ref=f7e1024]: 实验性功能
+              - generic [ref=f7e1025]:
+                - generic [ref=f7e1026]: 定制化看板，包含小组件任务
+                - generic [ref=f7e1033]: 定时任务，自动执行推送
+                - generic [ref=f7e1040]: 目标模式，Agent 自主推进完成
+                - generic [ref=f7e1045]: 集群功能
+                - generic [ref=f7e1050]: 多 Agent 并行，数倍生产力
+                - generic [ref=f7e1055]: 专属 Kimi Claw
+                - generic [ref=f7e1060]: 会员插件
+                - generic [ref=f7e1065]: 制作并发布带数据库的网站
+            - generic [ref=f7e1070]:
+              - generic [ref=f7e1071]: Max
+              - paragraph [ref=f7e1083]: 全能尊享
+              - paragraph [ref=f7e1084]:
+                - generic [ref=f7e1085]: $
+                - generic [ref=f7e1086]: "99"
+                - generic [ref=f7e1087]: / 月
+              - paragraph [ref=f7e1088]: 按月计费
+              - button "订阅" [ref=f7e1090] [cursor=pointer]
+              - generic [ref=f7e1092]:
+                - generic [ref=f7e1093]: 5 倍 Agent 额度
+                - generic [ref=f7e1098]: 3D 建模 / 3D 网页
+                - generic [ref=f7e1103]: Office 文件处理
+                - generic [ref=f7e1108]: 深度研究
+                - generic [ref=f7e1113]: 网站部署
+                - generic [ref=f7e1118]: Agent 多任务并行
+                - generic [ref=f7e1123]: Kimi Code 可调用
+                - generic [ref=f7e1128]: 支持使用 K3.1 Pro Highspeed
+              - paragraph [ref=f7e1134]: 实验性功能
+              - generic [ref=f7e1135]:
+                - generic [ref=f7e1136]: 支持百万 Tokens 超长对话容量
+                - generic [ref=f7e1142]: 定制化看板，包含小组件任务
+                - generic [ref=f7e1149]: 定时任务，自动执行推送
+                - generic [ref=f7e1156]: 目标模式，Agent 自主推进完成
+                - generic [ref=f7e1161]: 集群功能
+                - generic [ref=f7e1166]: 多 Agent 并行，数倍生产力
+                - generic [ref=f7e1171]: 专属 Kimi Claw
+                - generic [ref=f7e1176]: 会员插件
+                - generic [ref=f7e1181]: 制作并发布带数据库的网站
+            - generic [ref=f7e1186]:
+              - generic [ref=f7e1187]: Ultra
+              - paragraph [ref=f7e1199]: 极致赋能
+              - paragraph [ref=f7e1200]:
+                - generic [ref=f7e1201]: $
+                - generic [ref=f7e1202]: "199"
+                - generic [ref=f7e1203]: / 月
+              - paragraph [ref=f7e1204]: 按月计费
+              - button "订阅" [ref=f7e1206] [cursor=pointer]
+              - generic [ref=f7e1208]:
+                - generic [ref=f7e1209]: 10 倍 Agent 额度
+                - generic [ref=f7e1214]: 3D 建模 / 3D 网页
+                - generic [ref=f7e1219]: Office 文件处理
+                - generic [ref=f7e1224]: 深度研究
+                - generic [ref=f7e1229]: 网站部署
+                - generic [ref=f7e1234]: Agent 多任务并行
+                - generic [ref=f7e1239]: Kimi Code 可调用
+                - generic [ref=f7e1244]: 支持使用 K3.1 Pro Highspeed
+              - paragraph [ref=f7e1250]: 实验性功能
+              - generic [ref=f7e1251]:
+                - generic [ref=f7e1252]: 支持百万 Tokens 超长对话容量
+                - generic [ref=f7e1258]: 定制化看板，包含小组件任务
+                - generic [ref=f7e1265]: 定时任务，自动执行推送
+                - generic [ref=f7e1272]: 目标模式，Agent 自主推进完成
+                - generic [ref=f7e1277]: 集群功能
+                - generic [ref=f7e1282]: 多 Agent 并行，数倍生产力
+                - generic [ref=f7e1287]: 专属 Kimi Claw
+                - generic [ref=f7e1292]: 会员插件
+                - generic [ref=f7e1297]: 制作并发布带数据库的网站
+          - button [disabled] [ref=f7e488]
+          - button [ref=f7e491] [cursor=pointer]
+      - generic [ref=f7e494] [cursor=pointer]:
+        - generic [ref=f7e495]:
+          - paragraph [ref=f7e496]:
+            - text: 让朋友也拥有
+            - generic [ref=f7e497]: Kimi AI
+            - text: 自由
+          - paragraph [ref=f7e498]: 赠送朋友 Kimi 订阅解锁更快模型、更高并发与更强研究能力，让思考与研究不再受限
+        - img "Ultra" [ref=f7e499]
+      - generic [ref=f7e500]:
+        - paragraph [ref=f7e501]: 哪个计划更适合你
+        - generic [ref=f7e502]:
+          - generic [ref=f7e505]:
+            - generic [ref=f7e507]:
+              - paragraph [ref=f7e508]: 订阅计划
+              - generic [ref=f7e509]:
+                - generic [ref=f7e510] [cursor=pointer]
+                - generic [ref=f7e512]: 包月
+            - generic [ref=f7e514]:
+              - paragraph [ref=f7e515]: Free
+              - paragraph [ref=f7e516]: $0
+            - generic [ref=f7e1303]:
+              - paragraph [ref=f7e1304]: Plus
+              - paragraph [ref=f7e1305]: $19 / 月
+              - button "订阅" [ref=f7e1306] [cursor=pointer]
+            - generic [ref=f7e1309]:
+              - paragraph [ref=f7e1310]: Pro
+              - paragraph [ref=f7e1311]: $39 / 月
+              - button "订阅" [ref=f7e1312] [cursor=pointer]
+            - generic [ref=f7e1315]:
+              - paragraph [ref=f7e1316]: Max
+              - paragraph [ref=f7e1317]: $99 / 月
+              - button "订阅" [ref=f7e1318] [cursor=pointer]
+            - generic [ref=f7e1321]:
+              - paragraph [ref=f7e1322]: Ultra
+              - paragraph [ref=f7e1323]: $199 / 月
+              - button "订阅" [ref=f7e1324] [cursor=pointer]
+          - generic [ref=f7e541]:
+            - generic [ref=f7e542]:
+              - generic [ref=f7e543]: Agent 任务并行
+              - generic [ref=f7e545]: 1 个任务
+              - generic [ref=f7e1326]: 2 个任务
+              - generic [ref=f7e1328]: 2 个任务
+              - generic [ref=f7e1330]: 4 个任务
+              - generic [ref=f7e1332]: 4 个任务
+            - generic [ref=f7e555]:
+              - generic [ref=f7e556]: Agent 优先生成队列
+              - generic [ref=f7e1334]: 4 倍速
+              - generic [ref=f7e1336]: 4 倍速
+              - generic [ref=f7e1338]: 4 倍速
+              - generic [ref=f7e1340]: 4 倍速
+            - generic [ref=f7e569]: K3 超长对话容量（支持百万 Tokens）
+            - generic [ref=f7e587]: 定制化看板
+            - generic [ref=f7e605]:
+              - generic [ref=f7e606]: 定时任务
+              - generic [ref=f7e608]: 2 个任务
+              - generic [ref=f7e1366]: 10 个任务
+              - generic [ref=f7e1368]: 15 个任务
+              - generic [ref=f7e1370]: 20 个任务
+              - generic [ref=f7e1372]: 25 个任务
+            - generic [ref=f7e618]:
+              - generic [ref=f7e619]: 小组件任务
+              - generic [ref=f7e621]: 2 个任务
+              - generic [ref=f7e1374]: 10 个任务
+              - generic [ref=f7e1376]: 15 个任务
+              - generic [ref=f7e1378]: 20 个任务
+              - generic [ref=f7e1380]: 25 个任务
+            - generic [ref=f7e631]:
+              - generic [ref=f7e632]: 项目数
+              - generic [ref=f7e634]: 2 个项目
+              - generic [ref=f7e1382]: 20 个项目
+              - generic [ref=f7e1384]: 20 个项目
+              - generic [ref=f7e1386]: 100 个项目
+              - generic [ref=f7e1388]: 100 个项目
+            - generic [ref=f7e644]:
+              - generic [ref=f7e645]: 项目存储空间
+              - generic [ref=f7e647]: 500MB
+              - generic [ref=f7e1390]: 20GB
+              - generic [ref=f7e1392]: 20GB
+              - generic [ref=f7e1394]: 50GB
+              - generic [ref=f7e1396]: 50GB
+            - generic [ref=f7e657]:
+              - generic [ref=f7e658]: 插件
+              - generic [ref=f7e1398]: 会员插件
+              - generic [ref=f7e1400]: 会员插件
+              - generic [ref=f7e1402]: 会员插件
+              - generic [ref=f7e1404]: 会员插件
+            - generic [ref=f7e671]: 集群功能
+            - generic [ref=f7e689]:
+              - generic [ref=f7e690]: 集群功能运行子任务数
+              - generic [ref=f7e1418]: 2 个子任务
+              - generic [ref=f7e1420]: 4 个子任务
+              - generic [ref=f7e1422]: 8 个子任务
+              - generic [ref=f7e1424]: 8 个子任务
+            - generic [ref=f7e703]: 梦境记忆
+            - generic [ref=f7e721]: 自进化技能
+            - generic [ref=f7e739]: 目标模式
+            - generic [ref=f7e757]:
+              - generic [ref=f7e758]: Kimi Code
+              - generic [ref=f7e1462]: 可调用
+              - generic [ref=f7e1464]: 可调用
+              - generic [ref=f7e1466]: 可调用
+              - generic [ref=f7e1468]: 可调用
+            - generic [ref=f7e771]: Kimi Claw（云端、安卓本地和桌面端）
+            - generic [ref=f7e789]:
+              - generic [ref=f7e790]: Kimi Claw 群聊
+              - generic [ref=f7e1485]: 10 个群聊
+              - generic [ref=f7e1487]: 10 个群聊
+              - generic [ref=f7e1489]: 10 个群聊
+            - generic [ref=f7e804]: 发布带数据库的网站
+      - generic [ref=f7e822]:
+        - paragraph [ref=f7e824]: 常见问题
+        - generic [ref=f7e825]:
+          - generic [ref=f7e826]:
+            - generic [ref=f7e827]: 我订阅了会员，但没找到我的权益
+            - generic [ref=f7e836]:
+              - text: 请先确认您登录的是订阅时使用的 Kimi 账号，如果还是没有，请将您的发票编号发送至
+              - link "membership@moonshot.ai" [ref=f7e837] [cursor=pointer]:
+                - /url: mailto:membership@moonshot.ai
+              - text: ，我们的支持团队会帮您查询权益关联的账号
+          - generic [ref=f7e838]: 如何获取发票？
+          - generic [ref=f7e844]: 如何升级会员计划？
+          - generic [ref=f7e850]: 如何购买加油包？
+  - generic [ref=f7e856]:
+    - img "bass-triplet" [ref=f7e857]
+    - paragraph [ref=f7e858]:
+      - text: 支付即表示你已阅读并同意
+      - link "Kimi 付费服务协议" [ref=f7e859] [cursor=pointer]:
+        - /url: /user/agreement/paidServiceAgreement?version=v2

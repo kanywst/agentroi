@@ -160,7 +160,7 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 	subAgents := map[string][]string{}
 	subQuotas := map[string][]collect.Quota{}
 	for _, d := range data {
-		if sid := SubFor(cat, d.C.Name(), ""); sid != "" {
+		if sid := SubFor(cat, d.C.Name(), "", ""); sid != "" {
 			subQuotas[sid] = append(subQuotas[sid], d.Quotas...)
 		}
 		a := &AgentRow{ID: d.C.Name(), Name: d.C.Display()}
@@ -197,7 +197,7 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 				a.FastNoPrice += req
 			}
 			day := u.Time.Local().Format("2006-01-02")
-			if sid := SubFor(cat, a.ID, u.Provider); sid != "" {
+			if sid := SubFor(cat, a.ID, u.Provider, u.Model); sid != "" {
 				subValue[sid] += c.USD
 				if r.Daily[day] == nil {
 					r.Daily[day] = map[string]float64{}
@@ -279,8 +279,15 @@ func Build(data []AgentData, tbl *pricing.Table, cat *plans.Catalog, chosen map[
 // SubFor picks the subscription that pays for one usage record. Most agents
 // map one-to-one; opencode is a router, so its usage belongs to opencode Go
 // only through opencode's own providers, to Copilot through the Copilot
-// provider, and is your own API spend otherwise.
-func SubFor(cat *plans.Catalog, agent, provider string) string {
+// provider, and is your own API spend otherwise. ZCode likewise bills the GLM
+// Coding Plan only through Z.ai's own providers.
+func SubFor(cat *plans.Catalog, agent, provider, model string) string {
+	if agent == "zcode" {
+		if collect.ZaiProvider(provider, model) {
+			return "zai"
+		}
+		return "byok"
+	}
 	if agent == "opencode" {
 		p := strings.ToLower(provider)
 		switch {

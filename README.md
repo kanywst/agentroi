@@ -31,7 +31,7 @@ go install github.com/kanywst/agentroi@latest
 
 Or take a binary from [releases](https://github.com/kanywst/agentroi/releases) (macOS, Linux and Windows; `checksums.txt` is signed with cosign, keyless).
 
-opencode and Goose keep their data in SQLite, which agentroi reads through the `sqlite3` CLI. macOS ships it; on Linux install your distribution's `sqlite3` package.
+opencode, Goose, ZCode and Antigravity keep their data in SQLite, which agentroi reads through the `sqlite3` CLI. macOS ships it; on Linux install your distribution's `sqlite3` package.
 
 ## Use
 
@@ -80,21 +80,21 @@ How the plan bills changes what the return tells you:
 
 | Billing | Subscriptions | Read the return as |
 | --- | --- | --- |
-| Quota | Claude, ChatGPT (Codex), Google AI (Gemini CLI), Grok, Factory (Droid), opencode Go, Qwen | the deal you are getting; several times over is normal for heavy use |
+| Quota | Claude, ChatGPT (Codex), Google AI (Gemini CLI, Antigravity), Grok, Factory (Droid), opencode Go, Qwen, Kimi (Kimi Code), Z.ai GLM Coding Plan (ZCode) | the deal you are getting; several times over is normal for heavy use |
 | Credits at API rates | GitHub Copilot (since 2026-06-01) | about 1x by design; value past the included credits is overage on your bill, not a bonus |
 | Your own API key | Cline, Roo Code, Kilo Code, Goose, Aider | your actual spend; there is no fee to divide by |
 
-opencode is a router, so its usage goes where it was billed: to opencode Go through opencode's own providers, to Copilot through the Copilot provider, and to your own key otherwise. Cline requests sent through the Claude Code provider are left to Claude Code, so nothing is counted twice.
+opencode is a router, so its usage goes where it was billed: to opencode Go through opencode's own providers, to Copilot through the Copilot provider, and to your own key otherwise. ZCode works the same way: Z.ai's own providers count toward the GLM Coding Plan, and a provider you set up with your own key counts as your own spend. Cline requests sent through the Claude Code provider are left to Claude Code, so nothing is counted twice.
 
 ## Next to a usage tracker
 
 | | [ccusage](https://github.com/ccusage/ccusage), [tokscale](https://github.com/junhoyeo/tokscale), [splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
 | --- | --- | --- |
 | Answers | how many tokens, and what they would cost on the API | whether each subscription is worth its fee |
-| Plans and fees | not modeled | a dated catalog of 9 subscriptions with sources; Codex's plan detected from its logs |
+| Plans and fees | not modeled | a dated catalog of 11 subscriptions with sources; Codex's plan detected from its logs |
 | Billing model | not distinguished | quota, credits at API rates, and your own key are reported differently |
 | Reports | daily, monthly, per session, live dashboards, leaderboards | one screen: the return, per subscription and per agent |
-| Agents | 14 or more | 13 (see below) |
+| Agents | 14 or more | 16 (see below) |
 
 Use a tracker for the detail. agentroi answers the one question they leave to you.
 
@@ -105,7 +105,10 @@ Use a tracker for the detail. agentroi answers the one question they leave to yo
 | Claude Code | `~/.claude/projects/**/*.jsonl`, `~/.config/claude`, `$CLAUDE_CONFIG_DIR` | Deduplicated by message id and request id across resumed sessions and subagents |
 | Codex CLI | `$CODEX_HOME/sessions`, `archived_sessions` | Per-turn deltas; repeated token counts and history replayed into forks are skipped |
 | Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | |
+| Antigravity | `~/.gemini/antigravity*/conversations/*.db`, `~/.config/antigravity/conversations`, `$ANTIGRAVITY_DATA_DIR` | Protobuf in SQLite; a call logged as a step, a generation and a retry is counted once |
 | Qwen Code | `~/.qwen/projects/*/chats/**/*.jsonl` | Archived chats counted once |
+| Kimi Code | `~/.kimi/sessions/**/wire.jsonl`, `~/.kimi-code/sessions/**/wire.jsonl`, `$KIMI_DATA_DIR` | Kimi Code's per-session running totals are skipped; `kimi-for-coding` is priced as K2.5 before 2026-04-20 and K2.6 after |
+| ZCode | `~/.zcode/cli/db/db.sqlite`, `$ZCODE_HOME` | Completed calls only; the session table, which holds project paths, is not read |
 | GitHub Copilot CLI | `~/.copilot/session-state/*/events.jsonl` | Per-call receipts when present, otherwise per-run totals |
 | opencode | `~/.local/share/opencode/opencode.db`, older `storage/message` | |
 | Cline, Roo Code, Kilo Code | `tasks/*/ui_messages.json` in the VS Code, Cursor, Windsurf, VSCodium and Kiro extension storage | |
@@ -114,7 +117,7 @@ Use a tracker for the detail. agentroi answers the one question they leave to yo
 | Goose | `sessions.db` | Session totals, no cache split |
 | Aider | the `--analytics-log` file (`$AIDER_ANALYTICS_LOG` or `~/.aider/analytics.jsonl`) | The chat history file rounds to thousands, so it is not used |
 
-Not counted, because their usage is not on disk in a form that can be read: Cursor IDE, Windsurf and Devin Desktop, Devin in the cloud, Amp, Kiro, Antigravity, Warp, Augment, Zed and Jules. `agentroi plans` says why for each.
+Not counted, because their usage is not on disk in a form that can be read: Cursor IDE, Windsurf and Devin Desktop, Devin in the cloud, Amp, Kiro, Warp, Augment, Zed and Jules. `agentroi plans` says why for each.
 
 ## Privacy
 
