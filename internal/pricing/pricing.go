@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/kanywst/agentroi/internal/collect"
 )
@@ -188,6 +189,39 @@ func candidates(model string) []string {
 	return out
 }
 
+// datedAliases are plan model names that stand for different models over
+// time. Kimi Code's kimi-for-coding moved from K2.5 to K2.6 at
+// 2026-04-20T15:28:10.072Z (the cutover ccusage uses too).
+var datedAliases = map[string][]struct {
+	from time.Time
+	key  string
+}{
+	"kimi-for-coding": {
+		{time.Time{}, "kimi-k2.5"},
+		{time.UnixMilli(1776698890072), "kimi-k2.6"},
+	},
+}
+
+// resolveAt is Resolve plus the dated aliases.
+func (t *Table) resolveAt(model string, at time.Time) string {
+	m := strings.ToLower(strings.TrimSpace(model))
+	if i := strings.LastIndex(m, "/"); i >= 0 {
+		m = m[i+1:]
+	}
+	if steps, ok := datedAliases[m]; ok {
+		key := ""
+		for _, s := range steps {
+			if !at.Before(s.from) {
+				key = s.key
+			}
+		}
+		if _, ok := t.Models[key]; ok {
+			return key
+		}
+	}
+	return t.Resolve(model)
+}
+
 // Resolve returns the table key for a model, or "".
 func (t *Table) Resolve(model string) string {
 	if k, ok := t.cache[model]; ok {
@@ -239,7 +273,7 @@ func (t *Table) Of(u collect.Usage) Cost {
 	if IsLocal(u) {
 		return Cost{Priced: true, Key: "local"}
 	}
-	key := t.Resolve(u.Model)
+	key := t.resolveAt(u.Model, u.Time)
 	fastMissing := false
 	if u.Fast && key != "" {
 		if _, ok := t.Models[key+"-fast"]; ok {
