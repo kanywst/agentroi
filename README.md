@@ -73,13 +73,13 @@ opencode is a router, so its usage goes where it was billed: to opencode Go thro
 
 ## Next to a usage tracker
 
-| | [ccusage](https://github.com/ccusage/ccusage), [tokscale](https://github.com/tokscale/tokscale), [splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
+| | [ccusage](https://github.com/ccusage/ccusage), [tokscale](https://github.com/junhoyeo/tokscale), [splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
 | --- | --- | --- |
 | Answers | how many tokens, and what they would cost on the API | whether each subscription is worth its fee |
 | Plans and fees | not modeled | a dated catalog of 9 subscriptions with sources; Codex's plan detected from its logs |
 | Billing model | not distinguished | quota, credits at API rates, and your own key are reported differently |
 | Reports | daily, monthly, per session, live dashboards, leaderboards | one screen: the return, per subscription and per agent |
-| Agents | 20 to 30 | 13 (see below) |
+| Agents | 14 or more | 13 (see below) |
 
 Use a tracker for the detail. agentroi answers the one question they leave to you.
 

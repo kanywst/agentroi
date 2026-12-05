@@ -73,13 +73,13 @@ opencode はルーターなので、使用量は請求先に振り分けます�
 
 ## 使用量トラッカーとの違い
 
-| | [ccusage](https://github.com/ccusage/ccusage)、[tokscale](https://github.com/tokscale/tokscale)、[splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
+| | [ccusage](https://github.com/ccusage/ccusage)、[tokscale](https://github.com/junhoyeo/tokscale)、[splitrail](https://github.com/Piebald-AI/splitrail) | agentroi |
 | --- | --- | --- |
 | 答える問い | 何トークン使って、API ならいくらか | 各サブスクが月額に見合っているか |
 | プランと月額 | 扱わない | 出典つき・日付つきで 9 サブスクを収録。Codex のプランはログから検出 |
 | 課金方式 | 区別しない | 上限付き、API 単価のクレジット、自分のキーを分けて出す |
 | レポート | 日別、月別、セッション別、ライブダッシュボード、ランキング | 1 画面: サブスク別・エージェント別の倍率 |
-| エージェント | 20〜30 | 13 (下の表) |
+| エージェント | 14 以上 | 13 (下の表) |
 
 細かい内訳はトラッカーで見てください。agentroi は、トラッカーが答えない問いだけに答えます。
 
