@@ -28,8 +28,8 @@
       ]
     },
     {
-      "id": "google-ai", "vendor": "Google", "name": "Google AI (Gemini CLI)", "billing": "quota",
-      "agents": ["gemini-cli"],
+      "id": "google-ai", "vendor": "Google", "name": "Google AI (Gemini CLI, Antigravity)", "billing": "quota",
+      "agents": ["gemini-cli", "antigravity"],
       "source": "https://gemini.google/subscriptions/",
       "note": "USD prices are from third-party pages; Google's own page showed only local currency.",
       "plans": [
@@ -132,7 +132,6 @@
     {"name": "Devin", "note": "Usage lives server-side."},
     {"name": "Amp", "note": "Threads moved server-side; credits are billed at API rates."},
     {"name": "Kiro", "note": "Credit-based ($0.04/credit overage); the Auto agent stores zero token counts."},
-    {"name": "Antigravity", "note": "Conversation data is protobuf; not parsed yet."},
     {"name": "Warp/Augment/Zed", "note": "Usage is billed in dollars at API rates (+0-40%), so value / fee is about 1x by design."},
     {"name": "Jules", "note": "Cloud-only; task-count limits, no token data."}
   ]

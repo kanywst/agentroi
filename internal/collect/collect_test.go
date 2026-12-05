@@ -1,6 +1,7 @@
 package collect
 
 import (
+	"encoding/hex"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -316,6 +317,125 @@ func TestZcodeOldSchema(t *testing.T) {
 	us, err := zcode{}.Collect(opts(home))
 	if err != nil || len(us) != 1 || us[0].Input != 100 || us[0].Output != 10 {
 		t.Fatalf("%v %+v", err, us)
+	}
+}
+
+// pb builds protobuf bytes: pairs of field number and value (uint64 = varint,
+// string or []byte = length-delimited).
+func pb(kv ...any) []byte {
+	var b []byte
+	uv := func(v uint64) {
+		for v >= 0x80 {
+			b = append(b, byte(v)|0x80)
+			v >>= 7
+		}
+		b = append(b, byte(v))
+	}
+	for i := 0; i < len(kv); i += 2 {
+		n := uint64(kv[i].(int))
+		switch v := kv[i+1].(type) {
+		case int:
+			uv(n << 3)
+			uv(uint64(v))
+		case string:
+			uv(n<<3 | 2)
+			uv(uint64(len(v)))
+			b = append(b, v...)
+		case []byte:
+			uv(n<<3 | 2)
+			uv(uint64(len(v)))
+			b = append(b, v...)
+		}
+	}
+	return b
+}
+
+func TestAntigravityProtobuf(t *testing.T) {
+	bin, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("sqlite3 not installed")
+	}
+	home := t.TempDir()
+	t.Setenv("ANTIGRAVITY_DATA_DIR", "")
+	const sec = 1793836800
+	ts := func(s int) []byte { return pb(1, s, 2, 500_000_000) }
+	usage := pb(2, 100, 3, 30, 5, 400, 9, 10, 10, 20, 11, "r1")
+	gen0 := pb(
+		1, pb(4, usage,
+			9, pb(4, ts(sec)),
+			17, pb(2, usage), // the mirror of the primary attempt
+			17, pb(2, pb(2, 50, 3, 5, 7, "m2")),
+			21, "Gemini 3.8 Flash (High)"),
+		2, 1)
+	gen1 := pb(1, pb(4, pb(2, 7, 3, 3))) // no ids, no time, no model
+	step1 := pb(8, ts(sec+5), 9, usage)
+	traj := pb(2, ts(sec+60))
+	sql := `CREATE TABLE gen_metadata(idx INTEGER, data BLOB);
+	  CREATE TABLE steps(idx INTEGER, step_type INTEGER, metadata BLOB);
+	  CREATE TABLE trajectory_metadata_blob(data BLOB);
+	  INSERT INTO gen_metadata VALUES(0, X'` + hex.EncodeToString(gen0) + `'), (1, X'` + hex.EncodeToString(gen1) + `');
+	  INSERT INTO steps VALUES(1, 15, X'` + hex.EncodeToString(step1) + `'), (2, 14, NULL);
+	  INSERT INTO trajectory_metadata_blob VALUES(X'` + hex.EncodeToString(traj) + `');`
+	for _, dir := range []string{".gemini/antigravity/conversations", ".gemini/antigravity-backup/conversations"} {
+		db := filepath.Join(home, dir, "c0ffee.db")
+		if err := os.MkdirAll(filepath.Dir(db), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if out, err := exec.Command(bin, db, sql).CombinedOutput(); err != nil {
+			t.Fatalf("%v: %s", err, out)
+		}
+	}
+	summaries := filepath.Join(home, ".gemini/antigravity/conversations/conversation_summaries.db")
+	if out, err := exec.Command(bin, summaries, "CREATE TABLE s(a); INSERT INTO s VALUES(1);").CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+
+	us, err := antigravity{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 3 {
+		t.Fatalf("got %d records: %+v", len(us), us)
+	}
+	in, out, cr, cw := sum(us)
+	if in != 100+50+7 || out != 30+5+3 || cr != 400 || cw != 0 {
+		t.Fatalf("in=%d out=%d cr=%d cw=%d", in, out, cr, cw)
+	}
+	for _, u := range us {
+		if u.Model != "gemini-3.8-flash-high" || u.Session != "c0ffee" {
+			t.Errorf("model/session %+v", u)
+		}
+		switch u.Input {
+		case 100:
+			if u.Reasoning != 10 || !u.Time.Equal(time.Unix(sec, 500_000_000)) {
+				t.Errorf("primary %+v", u)
+			}
+		case 7:
+			if !u.Time.Equal(time.Unix(sec+60, 500_000_000)) {
+				t.Errorf("undated usage should take the trajectory time: %v", u.Time)
+			}
+		}
+	}
+}
+
+func TestAntigravityModelNames(t *testing.T) {
+	for in, want := range map[string]string{
+		"Gemini 3.8 Flash (High)": "gemini-3.8-flash-high",
+		"Gemini 3 Pro (Thinking)": "gemini-3-pro",
+		"gemini-3-flash-agent":    "gemini-3.5-flash-high",
+		"MODEL_PLACEHOLDER_M26":   "claude-opus-4-6",
+		"Claude Opus 5.5":         "claude-opus-5.5",
+		"something-else":          "something-else",
+	} {
+		if got := agNormalize(in); got != want {
+			t.Errorf("agNormalize(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if got := agModelFromID(333); got != "claude-sonnet-4-5" {
+		t.Errorf("enum 333 = %q", got)
+	}
+	if got := agModelFromID(1000 + 318); got != "gemini-3.8-flash-high" {
+		t.Errorf("placeholder enum = %q", got)
 	}
 }
 
