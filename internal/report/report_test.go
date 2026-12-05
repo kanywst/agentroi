@@ -99,11 +99,26 @@ func TestPlanParsing(t *testing.T) {
 func TestOpencodeAttribution(t *testing.T) {
 	cat, _ := plans.Load()
 	for prov, want := range map[string]string{"opencode-go": "opencode", "opencode": "opencode", "github-copilot": "copilot", "anthropic": "byok"} {
-		if got := SubFor(cat, "opencode", prov); got != want {
+		if got := SubFor(cat, "opencode", prov, ""); got != want {
 			t.Errorf("%s -> %s, want %s", prov, got, want)
 		}
 	}
-	if SubFor(cat, "claude-code", "anthropic") != "claude" {
+	if SubFor(cat, "claude-code", "anthropic", "") != "claude" {
 		t.Error("claude-code")
+	}
+}
+
+func TestZcodeAttribution(t *testing.T) {
+	cat, _ := plans.Load()
+	for _, c := range []struct{ prov, model, want string }{
+		{"builtin:zai-coding-plan", "GLM-5.3", "zai"},
+		{"account:zai-start-plan", "GLM-5.3-Flash", "zai"},
+		{"", "glm-4.7", "zai"},               // older rows had no provider
+		{"", "kimi-k2.6", "byok"},            // no provider and not GLM
+		{"0b5e7c1a-uuid", "glm-5.3", "byok"}, // a provider the user set up
+	} {
+		if got := SubFor(cat, "zcode", c.prov, c.model); got != c.want {
+			t.Errorf("%q %q -> %s, want %s", c.prov, c.model, got, c.want)
+		}
 	}
 }

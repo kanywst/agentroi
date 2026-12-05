@@ -108,9 +108,20 @@
       ]
     },
     {
+      "id": "zai", "vendor": "Z.ai", "name": "GLM Coding Plan (ZCode)", "billing": "quota",
+      "agents": ["zcode"],
+      "source": "https://z.ai/subscribe",
+      "note": "Only ZCode usage through Z.ai's own providers counts here; ZCode usage with your own keys is listed under Bring your own key.",
+      "plans": [
+        {"id": "lite", "name": "Lite", "usd": 18},
+        {"id": "pro", "name": "Pro", "usd": 80},
+        {"id": "max", "name": "Max", "usd": 168}
+      ]
+    },
+    {
       "id": "byok", "vendor": "-", "name": "Bring your own key", "billing": "byok",
       "agents": ["cline", "roo-code", "kilo-code", "goose", "aider"],
-      "_also": "opencode usage through non-opencode providers",
+      "_also": "opencode usage through non-opencode providers, ZCode usage through non-Z.ai providers",
       "note": "You pay the provider per token, so the API-equivalent value is your actual spend: there is no subscription to amortize.",
       "plans": []
     }

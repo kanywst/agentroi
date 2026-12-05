@@ -67,6 +67,7 @@ func All() []Collector {
 		geminiCLI{name: "gemini-cli", display: "Gemini CLI", dir: ".gemini"},
 		qwenCode{},
 		kimi{},
+		zcode{},
 		copilotCLI{},
 		opencode{},
 		cline{name: "cline", display: "Cline", ext: "saoudrizwan.claude-dev", cli: ".cline/data"},

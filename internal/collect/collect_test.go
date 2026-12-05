@@ -252,6 +252,73 @@ func TestKimiLegacyAndKimiCode(t *testing.T) {
 	}
 }
 
+func TestZcodeSQLite(t *testing.T) {
+	bin, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("sqlite3 not installed")
+	}
+	home := t.TempDir()
+	t.Setenv("ZCODE_HOME", "")
+	db := filepath.Join(home, ".zcode/cli/db/db.sqlite")
+	if err := os.MkdirAll(filepath.Dir(db), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sql := `CREATE TABLE session(id TEXT PRIMARY KEY, directory TEXT);
+	  INSERT INTO session VALUES('s1','/work/project');
+	  CREATE TABLE model_usage(id TEXT, session_id TEXT, started_at INTEGER, model_id TEXT, provider_id TEXT, status TEXT,
+	    input_tokens INTEGER, output_tokens INTEGER, cache_creation_input_tokens INTEGER, cache_read_input_tokens INTEGER, computed_total_tokens INTEGER);
+	  INSERT INTO model_usage VALUES('u1','s1',1793836800666,'GLM-5.3','builtin:zai-coding-plan','completed',100,10,15,25,110);
+	  INSERT INTO model_usage VALUES('u2','s1',1793836801000,'glm-5.3','my-own-key','completed',100,10,15,25,110);
+	  INSERT INTO model_usage VALUES('u3','s1',1793836802000,'GLM-5.3','builtin:zai-coding-plan','running',100,10,0,0,110);
+	  INSERT INTO model_usage VALUES('u4','s1',1700000000000,'GLM-5.3','builtin:zai-coding-plan','completed',100,10,0,0,110);`
+	if out, err := exec.Command(bin, db, sql).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	us, err := zcode{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 2 {
+		t.Fatalf("got %d records: %+v", len(us), us)
+	}
+	for _, u := range us {
+		switch u.Provider {
+		case "builtin:zai-coding-plan": // cache creation is billed as input on Z.ai
+			if u.Input != 75 || u.CacheRead != 25 || u.CacheWrite5m != 0 || u.Output != 10 || u.Session != "s1" {
+				t.Errorf("zai row %+v", u)
+			}
+		case "my-own-key":
+			if u.Input != 60 || u.CacheRead != 25 || u.CacheWrite5m != 15 {
+				t.Errorf("own-key row %+v", u)
+			}
+		default:
+			t.Errorf("row %+v", u)
+		}
+	}
+}
+
+func TestZcodeOldSchema(t *testing.T) {
+	bin, err := exec.LookPath("sqlite3")
+	if err != nil {
+		t.Skip("sqlite3 not installed")
+	}
+	home := t.TempDir()
+	t.Setenv("ZCODE_HOME", filepath.Join(home, "z"))
+	db := filepath.Join(home, "z/cli/db/db.sqlite")
+	if err := os.MkdirAll(filepath.Dir(db), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sql := `CREATE TABLE model_usage(id TEXT, session_id TEXT, started_at INTEGER, model_id TEXT, status TEXT, input_tokens INTEGER, output_tokens INTEGER);
+	  INSERT INTO model_usage VALUES('u1','s1',1793836800000,'glm-4.7','completed',100,10);`
+	if out, err := exec.Command(bin, db, sql).CombinedOutput(); err != nil {
+		t.Fatalf("%v: %s", err, out)
+	}
+	us, err := zcode{}.Collect(opts(home))
+	if err != nil || len(us) != 1 || us[0].Input != 100 || us[0].Output != 10 {
+		t.Fatalf("%v %+v", err, us)
+	}
+}
+
 func itoa(n int) string {
 	if n == 0 {
 		return "0"
