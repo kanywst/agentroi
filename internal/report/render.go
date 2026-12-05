@@ -255,7 +255,8 @@ func Text(w io.Writer, r *Report, st Style) {
 			for _, r := range f.Plans {
 				parts = append(parts, fmt.Sprintf("%s %s", r.Plan, pctN(r.PeakPct)))
 			}
-			p("  %s\n", dim("  ↳ "+st.t("weekly peak on each plan: ", "週の最大をプランごとに換算: ")+strings.Join(parts, " · ")))
+			since := f.Since.Local().Format("2006-01-02")
+			p("  %s\n", dim("  ↳ "+st.t("weekly peak since "+since+", on each plan: ", since+" 以降の週の最大をプランごとに換算: ")+strings.Join(parts, " · ")))
 			p("  %s\n", fitVerdict(st, s, f))
 		}
 		if len(s.Alts) > 0 && (!s.HasPlan || st.Detail) {

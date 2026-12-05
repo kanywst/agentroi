@@ -110,10 +110,11 @@ type FitRow struct {
 
 // Fit compares the weekly peak against every plan with a published capacity.
 type Fit struct {
-	PeakPct  float64  `json:"peak_pct"`
-	Plans    []FitRow `json:"plans"`
-	Cheapest string   `json:"cheapest_fitting_plan,omitempty"` // empty when none fits
-	Headroom float64  `json:"headroom_pct"`                    // a plan fits below this peak
+	PeakPct  float64   `json:"peak_pct"`
+	Since    time.Time `json:"readings_since"` // a short record can miss a heavy week
+	Plans    []FitRow  `json:"plans"`
+	Cheapest string    `json:"cheapest_fitting_plan,omitempty"` // empty when none fits
+	Headroom float64   `json:"headroom_pct"`                    // a plan fits below this peak
 }
 
 // FitHeadroom leaves room for a heavier week than the one observed.
@@ -347,7 +348,7 @@ func planFit(s *plans.Subscription, cur plans.Plan, qs []QuotaRow) *Fit {
 	if week == nil {
 		return nil
 	}
-	f := &Fit{PeakPct: week.Peak, Headroom: FitHeadroom}
+	f := &Fit{PeakPct: week.Peak, Since: week.First, Headroom: FitHeadroom}
 	best := -1.0
 	for _, p := range s.Plans {
 		if p.WeeklyCapacity <= 0 {
