@@ -1,5 +1,7 @@
 # agentroi
 
+<img src="assets/logo.png" alt="agentroi logo: Anubis, the jackal-headed weigher of hearts, wearing a collar in the report's verdict colors" width="140" align="right">
+
 English | [日本語](README.ja.md)
 
 [![CI](https://github.com/kanywst/agentroi/actions/workflows/ci.yml/badge.svg)](https://github.com/kanywst/agentroi/actions/workflows/ci.yml)
