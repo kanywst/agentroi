@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-04",
+  "as_of": "2026-12-05",
   "subscriptions": [
     {
       "id": "claude", "vendor": "Anthropic", "name": "Claude", "billing": "quota",
@@ -94,6 +94,18 @@
       "source": "https://qwenlm.github.io/qwen-code-docs/en/users/configuration/auth/",
       "note": "No official USD price found; pass your own with --plan qwen=<usd>.",
       "plans": []
+    },
+    {
+      "id": "kimi", "vendor": "Moonshot AI", "name": "Kimi (Kimi Code)", "billing": "quota",
+      "agents": ["kimi"],
+      "source": "https://www.kimi.com/membership/pricing",
+      "note": "Kimi Code is included in the paid memberships; the free tier does not include it.",
+      "plans": [
+        {"id": "plus", "name": "Plus", "usd": 19},
+        {"id": "pro", "name": "Pro", "usd": 39},
+        {"id": "max", "name": "Max", "usd": 99},
+        {"id": "ultra", "name": "Ultra", "usd": 199}
+      ]
     },
     {
       "id": "byok", "vendor": "-", "name": "Bring your own key", "billing": "byok",

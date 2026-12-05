@@ -212,6 +212,46 @@ func TestDroidSessionTotals(t *testing.T) {
 	}
 }
 
+func TestKimiLegacyAndKimiCode(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("KIMI_DATA_DIR", "")
+	status := `{"timestamp":1793836800.5,"message":{"type":"StatusUpdate","payload":{"message_id":"m1","token_usage":{"input_other":100,"output":20,"input_cache_read":300,"input_cache_creation":40,"total":460}}}}` + "\n"
+	write(t, filepath.Join(home, ".kimi/config.json"), `{"model":"kimi-k2-thinking"}`)
+	// The same StatusUpdate twice (re-emitted) and a zero one.
+	write(t, filepath.Join(home, ".kimi/sessions/g/s1/wire.jsonl"), status+status+
+		`{"timestamp":1793836801,"message":{"type":"StatusUpdate","payload":{"token_usage":{"input_other":0,"output":0}}}}`+"\n")
+	// Too deep for either layout.
+	write(t, filepath.Join(home, ".kimi/sessions/a/b/c/wire.jsonl"), status)
+	turn := `{"type":"usage.record","model":"kimi-code/kimi-for-coding","usageScope":"turn","usage":{"inputOther":10,"output":5,"inputCacheRead":50,"inputCacheCreation":0},"time":1793836900000}` + "\n"
+	write(t, filepath.Join(home, ".kimi-code/sessions/ws/s2/agents/main/wire.jsonl"), turn+
+		`{"type":"usage.record","model":"kimi-code/kimi-for-coding","usageScope":"session","usage":{"inputOther":999,"output":999},"time":1793836901000}`+"\n")
+	us, err := kimi{}.Collect(opts(home))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(us) != 2 {
+		t.Fatalf("got %d records: %+v", len(us), us)
+	}
+	in, out, cr, cw := sum(us)
+	if in != 110 || out != 25 || cr != 350 || cw != 40 {
+		t.Fatalf("in=%d out=%d cr=%d cw=%d", in, out, cr, cw)
+	}
+	for _, u := range us {
+		switch u.Session {
+		case "s1":
+			if u.Model != "kimi-k2-thinking" {
+				t.Errorf("legacy model %q", u.Model)
+			}
+		case "s2":
+			if u.Model != "kimi-for-coding" {
+				t.Errorf("kimi code model %q", u.Model)
+			}
+		default:
+			t.Errorf("session %q", u.Session)
+		}
+	}
+}
+
 func itoa(n int) string {
 	if n == 0 {
 		return "0"
