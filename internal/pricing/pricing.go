@@ -314,6 +314,10 @@ func (t *Table) Of(u collect.Usage) Cost {
 	cw1h := p["cache_creation_input_token_cost_above_1hr"]
 	if cw1h == 0 {
 		cw1h = in * 2
+	} else if base := p["input_cost_per_token"]; tier > 0 && base > 0 {
+		// LiteLLM has no long-context 1-hour write price; it moves with
+		// input (Haiku 5.5 over 100k: $1 instead of $0.20 per 1M).
+		cw1h *= in / base
 	}
 	cr := p.get("cache_read_input_token_cost", tier)
 	if cr == 0 && u.CacheRead > 0 {

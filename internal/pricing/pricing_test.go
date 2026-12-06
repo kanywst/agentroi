@@ -81,6 +81,20 @@ func TestLongContextTierOnlyPerRequest(t *testing.T) {
 	}
 }
 
+func TestHaiku55LongContextOneHourWrite(t *testing.T) {
+	tb := table(t)
+	// 150k prompt: over Haiku 5.5's 100k line, so $0.50 in and $1 per 1M
+	// for 1-hour cache writes.
+	u := collect.Usage{Model: "claude-haiku-5-5", Input: 50_000, CacheWrite1h: 100_000}
+	if c := tb.Of(u); !near(c.USD, 0.05*0.5+0.1*1) {
+		t.Fatalf("tiered: %+v", c)
+	}
+	u.CacheWrite1h = 10_000 // 60k prompt: base prices
+	if c := tb.Of(u); !near(c.USD, 0.05*0.1+0.01*0.2) {
+		t.Fatalf("base: %+v", c)
+	}
+}
+
 func TestLocalAndLoggedFallback(t *testing.T) {
 	tb := table(t)
 	if c := tb.Of(collect.Usage{Model: "gemma4:e4b", Provider: "ollama", Input: 1e6}); !c.Priced || c.USD != 0 {
