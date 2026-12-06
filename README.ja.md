@@ -104,7 +104,7 @@ opencode はルーターなので、使用量は請求先に振り分けます�
 | --- | --- | --- |
 | Claude Code | `~/.claude/projects/**/*.jsonl`、`~/.config/claude`、`$CLAUDE_CONFIG_DIR` | 再開セッションやサブエージェントをまたいで message id と request id で重複除去 |
 | Codex CLI | `$CODEX_HOME/sessions`、`archived_sessions` | ターンごとの差分。繰り返された token count と fork に再生された履歴は除外 |
-| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | |
+| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | Gemini 3.6 / 3.8 Flash は 2027-01-01 より前を 2026 年の料金、以降を倍額の料金で計算 |
 | Antigravity | `~/.gemini/antigravity*/conversations/*.db`、`~/.config/antigravity/conversations`、`$ANTIGRAVITY_DATA_DIR` | SQLite 内の protobuf。step、generation、retry に重ねて残る 1 回の呼び出しは 1 回だけ数える |
 | Qwen Code | `~/.qwen/projects/*/chats/**/*.jsonl` | アーカイブ済みのチャットも 1 回だけ数える |
 | Kimi Code | `~/.kimi/sessions/**/wire.jsonl`、`~/.kimi-code/sessions/**/wire.jsonl`、`$KIMI_DATA_DIR` | Kimi Code のセッション累計は除外。`kimi-for-coding` は 2026-04-20 より前を K2.5、以降を K2.6 で計算 |
