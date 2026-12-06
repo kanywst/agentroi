@@ -194,9 +194,13 @@ func candidates(model string) []string {
 	return out
 }
 
-// datedAliases are plan model names that stand for different models over
-// time. Kimi Code's kimi-for-coding moved from K2.5 to K2.6 at
-// 2026-04-20T15:28:10.072Z (the cutover ccusage uses too).
+// datedAliases are model names priced differently over time: plan names
+// that stand for different models (Kimi Code's kimi-for-coding moved from
+// K2.5 to K2.6 at 2026-04-20T15:28:10.072Z, the cutover ccusage uses too),
+// and models with a known price change. Gemini 3.6 and 3.8 Flash double on
+// 2027-01-01; their 2026 prices are kept in overrides.json under name@2026
+// so December usage keeps its December price once LiteLLM moves on. Google
+// gives a date, not a time: the step is at 00:00 UTC.
 var datedAliases = map[string][]struct {
 	from time.Time
 	key  string
@@ -205,7 +209,17 @@ var datedAliases = map[string][]struct {
 		{time.Time{}, "kimi-k2.5"},
 		{time.UnixMilli(1776698890072), "kimi-k2.6"},
 	},
+	"gemini-3.6-flash": {
+		{time.Time{}, "gemini-3.6-flash@2026"},
+		{gemini2027, "gemini-3.6-flash"},
+	},
+	"gemini-3.8-flash": {
+		{time.Time{}, "gemini-3.8-flash@2026"},
+		{gemini2027, "gemini-3.8-flash"},
+	},
 }
+
+var gemini2027 = time.Date(2027, 1, 1, 0, 0, 0, 0, time.UTC)
 
 // resolveAt is Resolve plus the dated aliases.
 func (t *Table) resolveAt(model string, at time.Time) string {

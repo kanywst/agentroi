@@ -162,6 +162,22 @@ func TestKimiForCodingDatedAlias(t *testing.T) {
 	}
 }
 
+func TestGeminiFlash2026Price(t *testing.T) {
+	tb := table(t)
+	before := time.Date(2026, 12, 31, 23, 59, 0, 0, time.UTC)
+	// The 2026 price stays put even after the main table moves to 2027's.
+	tb.Models["gemini-3.8-flash"] = Price{"input_cost_per_token": 1.5e-6}
+	if c := tb.Of(collect.Usage{Model: "gemini-3.8-flash", Time: before, Input: 1e6}); c.Key != "gemini-3.8-flash@2026" || !near(c.USD, 0.75) {
+		t.Errorf("2026: %+v", c)
+	}
+	if c := tb.Of(collect.Usage{Model: "gemini-3.8-flash", Time: gemini2027, Input: 1e6}); c.Key != "gemini-3.8-flash" || !near(c.USD, 1.5) {
+		t.Errorf("2027: %+v", c)
+	}
+	if c := tb.Of(collect.Usage{Model: "google/gemini-3.6-flash", Time: before, Input: 1e6}); c.Key != "gemini-3.6-flash@2026" {
+		t.Errorf("3.6 with provider prefix: %+v", c)
+	}
+}
+
 func TestExtraPricesMergePerField(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", dir)

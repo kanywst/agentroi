@@ -104,7 +104,7 @@ Use a tracker for the detail. agentroi answers the one question they leave to yo
 | --- | --- | --- |
 | Claude Code | `~/.claude/projects/**/*.jsonl`, `~/.config/claude`, `$CLAUDE_CONFIG_DIR` | Deduplicated by message id and request id across resumed sessions and subagents |
 | Codex CLI | `$CODEX_HOME/sessions`, `archived_sessions` | Per-turn deltas; repeated token counts and history replayed into forks are skipped |
-| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | |
+| Gemini CLI | `~/.gemini/tmp/*/chats/session-*.json(l)` | Gemini 3.6 and 3.8 Flash are priced at the 2026 rate before 2027-01-01 and the doubled rate after |
 | Antigravity | `~/.gemini/antigravity*/conversations/*.db`, `~/.config/antigravity/conversations`, `$ANTIGRAVITY_DATA_DIR` | Protobuf in SQLite; a call logged as a step, a generation and a retry is counted once |
 | Qwen Code | `~/.qwen/projects/*/chats/**/*.jsonl` | Archived chats counted once |
 | Kimi Code | `~/.kimi/sessions/**/wire.jsonl`, `~/.kimi-code/sessions/**/wire.jsonl`, `$KIMI_DATA_DIR` | Kimi Code's per-session running totals are skipped; `kimi-for-coding` is priced as K2.5 before 2026-04-20 and K2.6 after |
