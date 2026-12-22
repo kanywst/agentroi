@@ -3,6 +3,7 @@ package pricing
 import (
 	"math"
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -123,6 +124,44 @@ func TestTrim(t *testing.T) {
 	}
 	if n != 2 || !strings.Contains(string(b), `"claude-x":{"input_cost_per_token":0.000001`) || !strings.Contains(string(b), "claude-x-fast") {
 		t.Fatalf("n=%d %s", n, b)
+	}
+}
+
+func TestTrimTieredPricing(t *testing.T) {
+	src := `{
+	 "dashscope/qwen3-coder-plus": {"litellm_provider":"dashscope","mode":"chat","tiered_pricing":[
+	  {"range":[0,32000],"input_cost_per_token":1e-6,"output_cost_per_token":5e-6,"cache_read_input_token_cost":1e-7},
+	  {"range":[32000,128000],"input_cost_per_token":1.8e-6,"output_cost_per_token":9e-6},
+	  {"range":[128000,256000],"input_cost_per_token":3e-6,"output_cost_per_token":1.5e-5},
+	  {"range":[256000,1000000],"input_cost_per_token":6e-6,"output_cost_per_token":6e-5}]}
+	}`
+	b, n, err := Trim(strings.NewReader(src))
+	if err != nil || n != 1 {
+		t.Fatalf("n=%d err=%v %s", n, err, b)
+	}
+	extra := filepath.Join(t.TempDir(), "p.json")
+	if err := os.WriteFile(extra, b, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	tb, err := Load(extra)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, c := range []struct {
+		in   int64
+		want float64
+	}{
+		{10_000, 0.01*1 + 0.001*5},
+		{50_000, 0.05*1.8 + 0.001*9},
+		{200_000, 0.2*3 + 0.001*15},
+		{300_000, 0.3*6 + 0.001*60},
+	} {
+		got := tb.Of(collect.Usage{Model: "qwen3-coder-plus", Input: c.in, Output: 1_000, Requests: 1})
+		if !got.Priced || !near(got.USD, c.want) {
+			t.Fatalf("input %d: %+v, want %v", c.in, got, c.want)
+		}
 	}
 }
 

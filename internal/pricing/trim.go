@@ -64,13 +64,15 @@ func Trim(r io.Reader) ([]byte, int, error) {
 				p[f] = x
 			}
 		}
-		for _, t := range []string{"100k", "128k", "200k", "256k", "272k"} {
+		for _, s := range tierSizes {
+			t := tierName(s)
 			for _, f := range tierFields {
 				if x, ok := v[f+"_above_"+t+"_tokens"].(float64); ok && x > 0 {
 					p[f+"_above_"+t+"_tokens"] = x
 				}
 			}
 		}
+		addTiered(p, v["tiered_pricing"])
 		if p["input_cost_per_token"] == 0 && p["output_cost_per_token"] == 0 {
 			continue
 		}
@@ -93,4 +95,40 @@ func Trim(r io.Reader) ([]byte, int, error) {
 		"models":     models,
 	})
 	return b, len(models), err
+}
+
+// addTiered folds LiteLLM's range-based tiered_pricing (used for Qwen on
+// DashScope) into the flat fields: the tier starting at 0 gives the base
+// price, each later tier the _above_<size>_tokens price. Tiers starting at
+// a size the table does not know are dropped, so those prompts fall back to
+// the nearest lower tier.
+func addTiered(p map[string]float64, raw any) {
+	tiers, _ := raw.([]any)
+	for _, x := range tiers {
+		t, _ := x.(map[string]any)
+		rng, _ := t["range"].([]any)
+		if len(rng) == 0 {
+			continue
+		}
+		start, ok := rng[0].(float64)
+		if !ok {
+			continue
+		}
+		suffix := ""
+		if start > 0 {
+			name := tierName(int64(start))
+			if name == "" {
+				continue
+			}
+			suffix = "_above_" + name + "_tokens"
+		}
+		for _, f := range tierFields {
+			if _, set := p[f+suffix]; set {
+				continue
+			}
+			if c, ok := t[f].(float64); ok && c > 0 {
+				p[f+suffix] = c
+			}
+		}
+	}
 }
