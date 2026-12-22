@@ -34,10 +34,10 @@ func (p Price) get(field string, tier int64) float64 {
 }
 
 func tierName(t int64) string {
-	return map[int64]string{100_000: "100k", 128_000: "128k", 200_000: "200k", 256_000: "256k", 272_000: "272k"}[t]
+	return map[int64]string{32_000: "32k", 100_000: "100k", 128_000: "128k", 200_000: "200k", 256_000: "256k", 272_000: "272k"}[t]
 }
 
-var tierSizes = []int64{272_000, 256_000, 200_000, 128_000, 100_000}
+var tierSizes = []int64{272_000, 256_000, 200_000, 128_000, 100_000, 32_000}
 
 // Table resolves model names to prices.
 type Table struct {
