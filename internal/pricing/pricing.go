@@ -198,9 +198,10 @@ func candidates(model string) []string {
 // that stand for different models (Kimi Code's kimi-for-coding moved from
 // K2.5 to K2.6 at 2026-04-20T15:28:10.072Z, the cutover ccusage uses too),
 // and models with a known price change. Gemini 3.6 and 3.8 Flash double on
-// 2027-01-01; their 2026 prices are kept in overrides.json under name@2026
-// so December usage keeps its December price once LiteLLM moves on. Google
-// gives a date, not a time: the step is at 00:00 UTC.
+// 2027-01-01; both prices are kept in overrides.json under name@2026 and
+// name@2027, so December usage keeps its December price once LiteLLM moves
+// on, and January usage gets the new price before LiteLLM does. Google gives
+// a date, not a time: the step is at 00:00 UTC.
 var datedAliases = map[string][]struct {
 	from time.Time
 	key  string
@@ -211,11 +212,11 @@ var datedAliases = map[string][]struct {
 	},
 	"gemini-3.6-flash": {
 		{time.Time{}, "gemini-3.6-flash@2026"},
-		{gemini2027, "gemini-3.6-flash"},
+		{gemini2027, "gemini-3.6-flash@2027"},
 	},
 	"gemini-3.8-flash": {
 		{time.Time{}, "gemini-3.8-flash@2026"},
-		{gemini2027, "gemini-3.8-flash"},
+		{gemini2027, "gemini-3.8-flash@2027"},
 	},
 }
 
