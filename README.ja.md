@@ -1,6 +1,6 @@
-# agentroi
-
 <img src="assets/logo.png" alt="agentroi のロゴ: 死者の心臓を量るジャッカル頭の神アヌビスが、レポートの判定色の首飾りを着けている" width="140" align="right">
+
+# agentroi
 
 [English](README.md) | 日本語
 
